@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>偵探情報分析｜〈名偵探福爾摩斯〉互動教學</title>
+  <title>偵探情報分析｜國文意義段互動教學</title>
   <!-- Embedded unmodified Iansui font: https://github.com/ButTaiwan/iansui
 ﻿Copyright 2025 The Iansui Project Authors (https://github.com/ButTaiwan/iansui).
 
@@ -977,10 +977,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       gap: 6px;
     }
 
-    /* 8 欄嚴格對齊軌道 */
+    /* N 欄嚴格對齊軌道（--para-count 由 JS 設定） */
     .compare-slots {
       display: grid;
-      grid-template-columns: repeat(8, 1fr);
+      grid-template-columns: repeat(var(--para-count, 8), minmax(0, 1fr));
       gap: 8px;
       align-items: stretch;
     }
@@ -1049,11 +1049,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       color: var(--text-secondary);
     }
 
-    /* 7 個切分點統計列（精準對齊 8 欄之間的 7 個縫隙） */
+    /* N-1 個切分點統計列（精準對齊 N 欄之間的縫隙） */
     .cut-stats-track {
       position: relative;
       display: grid;
-      grid-template-columns: repeat(16, 1fr);
+      grid-template-columns: repeat(var(--cut-cols, 16), minmax(0, 1fr));
       gap: 0;
       padding: 10px 0 4px;
     }
@@ -1184,7 +1184,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     .tree-branches {
       width: 100%;
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(var(--branch-cols, 4), minmax(0, 1fr));
       gap: 14px;
       position: relative;
       padding-top: 14px;
@@ -1526,6 +1526,27 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       color: var(--text-primary);
     }
 
+    /* 課文設定（公版設定編輯器） */
+    .modal-dialog.wide { max-width: 920px; }
+    .modal-dialog.wide .modal-body { max-height: min(70vh, 760px); overflow-y: auto; }
+    .setup-section { display: flex; flex-direction: column; gap: 10px; padding: 14px; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background: rgba(12, 20, 33, 0.35); }
+    .setup-section h4 { margin: 0; font-size: 1rem; color: var(--accent-gold); display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .setup-hint { margin: 0; font-size: 0.84rem; color: var(--text-secondary); line-height: 1.55; }
+    .setup-warn { padding: 10px 12px; border-radius: 8px; background: var(--danger-soft); border: 1px solid rgba(217, 107, 107, 0.45); font-size: 0.88rem; color: #f4b3b3; }
+    .setup-field { display: flex; flex-direction: column; gap: 6px; font-size: 0.9rem; color: var(--text-secondary); }
+    .setup-check { display: flex; align-items: center; gap: 8px; font-size: 0.94rem; color: var(--text-primary); cursor: pointer; }
+    .setup-check input { width: 18px; height: 18px; accent-color: var(--accent-gold); }
+    .setup-seg { border: 2px solid var(--seg-bd); background: var(--seg-bg); border-radius: var(--radius-md); padding: 10px; display: flex; flex-direction: column; gap: 6px; }
+    .setup-seg .segment-header { margin-bottom: 4px; }
+    .setup-para { display: grid; grid-template-columns: 84px 1fr auto; gap: 8px; align-items: start; }
+    .setup-para .para-tag { font-family: var(--font-mono); font-weight: 800; font-size: 0.85rem; color: var(--accent-gold); padding-top: 9px; }
+    .setup-para textarea { min-height: 44px; resize: vertical; font-size: 0.96rem; padding: 8px 10px; }
+    .setup-cut { align-self: center; font-size: 0.8rem; font-weight: 700; padding: 3px 12px; border-radius: 999px; color: var(--text-muted); border: 1px dashed var(--border-strong); background: rgba(12, 20, 33, 0.4); display: inline-flex; align-items: center; gap: 6px; }
+    .setup-cut:hover { color: var(--accent-gold); border-color: var(--accent-gold); }
+    .setup-cut.is-cut { color: #0c1421; background: var(--accent-gold); border: 1px solid var(--accent-gold); margin: 4px 0; }
+    .setup-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .tool-btn.highlight { color: var(--accent-gold); border-color: var(--accent-gold-border); background: var(--accent-gold-soft); }
+
     .toast {
       position: fixed;
       bottom: 24px;
@@ -1646,12 +1667,12 @@ body.mission-active { background:#172431; color:#F1E5D0; }
       </div>
       <div class="brand-text">
         <h1>偵探情報分析</h1>
-        <p>〈名偵探福爾摩斯〉案件檔案</p>
+        <p id="brandSubtitle">國文意義段案件檔案</p>
       </div>
     </div>
 
     <nav class="mode-nav" aria-label="教學模式切換">
-      <button class="mode-btn" data-mode="mystery" onclick="switchMode('mystery')"><span class="num">00</span>情境推理</button>
+      <button class="mode-btn" data-mode="mystery" id="modeBtnMystery" onclick="switchMode('mystery')"><span class="num">00</span>情境推理</button>
       <button class="mode-btn" data-mode="reveal" onclick="switchMode('reveal')">
         <span class="num">01</span>情報揭露
       </button>
@@ -1664,7 +1685,7 @@ body.mission-active { background:#172431; color:#F1E5D0; }
       <button class="mode-btn" data-mode="review" onclick="switchMode('review')">
         <span class="num">04</span>文章審視
       </button>
-      <button class="mode-btn" data-mode="mission" onclick="switchMode('mission')"><span class="num">05</span>下集預告</button>
+      <button class="mode-btn" data-mode="mission" id="modeBtnMission" onclick="switchMode('mission')"><span class="num">05</span>下集預告</button>
     </nav>
 
     <div class="teacher-tools">
@@ -1672,6 +1693,10 @@ body.mission-active { background:#172431; color:#F1E5D0; }
         <span class="save-dot"></span>
         <span id="saveStatusText">已就緒</span>
       </div>
+      <button class="tool-btn highlight" onclick="openSetupModal()" title="設定課名、自然段摘要、參考答案與各階段文字">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+        課文設定
+      </button>
       <button class="tool-btn subtle" onclick="openReferenceModal()" title="教師備課參考（預設隱藏）">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
         教師參考
@@ -1742,22 +1767,70 @@ body.mission-active { background:#172431; color:#F1E5D0; }
       '福爾摩斯的評價與作品影響'
     ];
 
-    const PRESET_REVIEW_STRUCTURE = [
-      { order: '第一意義段', title: '福爾摩斯的創作起源', start: 1, end: 2, key: '1-2' },
-      { order: '第二意義段', title: '福爾摩斯與華生', start: 3, end: 4, key: '3-4' },
-      { order: '第三意義段', title: '福爾摩斯的推理實例', start: 5, end: 7, key: '5-7' },
-      { order: '第四意義段', title: '福爾摩斯的魅力與影響', start: 8, end: 8, key: '8-8' }
-    ];
+    /* --------------------------------------------------------------------------
+       公版課文設定（lesson）：教師可在「課文設定」中替換為任何一課
+       - title：課名
+       - summaries：各自然段摘要（2～30 段）
+       - reference：教師參考的意義段切分（cuts = 在第幾段之後切開）與名稱
+       - guidingQuestion：04 文章審視的核心引導問題
+       - showMystery：是否顯示 00 情境推理暖身活動
+       - mission：05 下集預告的文字
+       -------------------------------------------------------------------------- */
+    const LESSON_FILE_TYPE = 'detective-intel-lesson';
+    const MIN_PARAS = 2;
+    const MAX_PARAS = 30;
+    const DEFAULT_GUIDING_QUESTION = '這些內容都符合文章的主題嗎？';
 
-    const REFERENCE_SOLUTION = {
-      cuts: [2, 4, 7],
-      labels: {
-        '1-2': '福爾摩斯的創作起源',
-        '3-4': '福爾摩斯與華生',
-        '5-7': '福爾摩斯的推理實例',
-        '8-8': '福爾摩斯的魅力與影響'
+    const SAMPLE_LESSON = {
+      title: '名偵探福爾摩斯',
+      summaries: DEFAULT_SUMMARIES,
+      reference: {
+        cuts: [2, 4, 7],
+        labels: {
+          '1-2': '福爾摩斯的創作起源',
+          '3-4': '福爾摩斯與華生',
+          '5-7': '福爾摩斯的推理實例',
+          '8-8': '福爾摩斯的魅力與影響'
+        }
+      },
+      guidingQuestion: DEFAULT_GUIDING_QUESTION,
+      showMystery: true,
+      mission: {
+        enabled: true,
+        question: '正確的資訊，就一定是合適的資訊嗎？',
+        title: '606 情報局',
+        preview: '下一節課｜調查任務即將展開'
       }
     };
+
+    const BLANK_LESSON = {
+      title: '',
+      summaries: ['', '', '', ''],
+      reference: { cuts: [], labels: {} },
+      guidingQuestion: DEFAULT_GUIDING_QUESTION,
+      showMystery: true,
+      mission: { enabled: false, question: '', title: '', preview: '' }
+    };
+
+    function cloneData(value) {
+      return JSON.parse(JSON.stringify(value));
+    }
+
+    function paraCount() {
+      return state.paragraphs.length;
+    }
+
+    function hasReference(lesson = state.lesson) {
+      const ref = lesson.reference || { cuts: [], labels: {} };
+      return ref.cuts.length > 0 || Object.values(ref.labels).some(v => String(v).trim());
+    }
+
+    function chineseNumber(n) {
+      const d = ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九'];
+      if (n < 10) return d[n];
+      if (n < 20) return '十' + (n % 10 ? d[n % 10] : '');
+      return d[Math.floor(n / 10)] + '十' + (n % 10 ? d[n % 10] : '');
+    }
 
     const SVG_ICONS = {
       lock: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>',
@@ -1775,12 +1848,15 @@ body.mission-active { background:#172431; color:#F1E5D0; }
     /* ==========================================================================
        2. 狀態初始化與 localStorage 管理
        ========================================================================== */
-    function createInitialState() {
+    function createInitialState(lesson = SAMPLE_LESSON) {
+      lesson = cloneData(lesson);
       return {
-        activeMode: 'mystery',
+        lesson,
+        activeMode: lesson.showMystery ? 'mystery' : 'reveal',
+        reviewSource: null,
         mystery: createMysteryState(),
         activeTabId: 'g1',
-        paragraphs: DEFAULT_SUMMARIES.map((text, idx) => ({
+        paragraphs: lesson.summaries.map((text, idx) => ({
           id: idx + 1,
           summary: text,
           revealed: false
@@ -1886,12 +1962,26 @@ body.mission-active { background:#172431; color:#F1E5D0; }
 
     let state = loadState();
 
-    // 舊版 localStorage / JSON 遷移：若段落仍為舊版預設文字則自動升級，教師自訂內容完整保留
+    // 舊版 localStorage / JSON 遷移：舊版（無 lesson 欄位）即為福爾摩斯課，補上課文設定；教師自訂內容完整保留
     function migrateState(parsed) {
-      if (!parsed || !Array.isArray(parsed.paragraphs) || parsed.paragraphs.length !== 8) {
+      if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.paragraphs)) {
         return createInitialState();
       }
-      parsed.paragraphs.forEach((p, idx) => {
+      const isLegacy = !parsed.lesson;
+      if (isLegacy) {
+        if (parsed.paragraphs.length !== 8) return createInitialState();
+        parsed.lesson = cloneData(SAMPLE_LESSON);
+      } else {
+        try {
+          parsed.lesson = validateLesson(parsed.lesson);
+        } catch (e) {
+          return createInitialState();
+        }
+        if (parsed.lesson.summaries.length !== parsed.paragraphs.length) {
+          return createInitialState(parsed.lesson);
+        }
+      }
+      if (isLegacy) parsed.paragraphs.forEach((p, idx) => {
         const previousDefaults = {
           6: ['從身上的線索推論華生重新行醫'],
           5: ['從靴子的刮痕推論女傭的粗心', '從鞋子的刮痕推論女傭的粗心'],
@@ -1905,7 +1995,50 @@ body.mission-active { background:#172431; color:#F1E5D0; }
         parsed.review = {};
       }
       parsed.mystery = normalizeMystery(parsed.mystery);
+      if (!['reference', 'consensus'].includes(parsed.reviewSource)) parsed.reviewSource = null;
+      if (!isModeAvailable(parsed.activeMode, parsed.lesson)) parsed.activeMode = 'reveal';
       return parsed;
+    }
+
+    function isModeAvailable(mode, lesson = state.lesson) {
+      if (mode === 'mystery') return lesson.showMystery !== false;
+      if (mode === 'mission') return !!(lesson.mission && lesson.mission.enabled);
+      return ['reveal', 'regroup', 'compare', 'review'].includes(mode);
+    }
+
+    // 驗證並正規化課文設定（用於 localStorage、完整備份與課文設定檔匯入）
+    function validateLesson(raw) {
+      const record = value => value !== null && typeof value === 'object' && !Array.isArray(value);
+      if (!record(raw) || !Array.isArray(raw.summaries)) throw new Error('課文設定格式不符');
+      const summaries = raw.summaries.map(t => (typeof t === 'string' ? t : ''));
+      const n = summaries.length;
+      if (n < MIN_PARAS || n > MAX_PARAS) throw new Error('自然段數量不符');
+      const ref = record(raw.reference) ? raw.reference : {};
+      const cuts = Array.isArray(ref.cuts)
+        ? [...new Set(ref.cuts)].filter(c => Number.isInteger(c) && c >= 1 && c < n).sort((a, b) => a - b)
+        : [];
+      const validKeys = new Set(computeSegments(cuts, n).map(seg => seg.key));
+      const labels = {};
+      if (record(ref.labels)) {
+        Object.entries(ref.labels).forEach(([k, v]) => {
+          if (validKeys.has(k) && typeof v === 'string') labels[k] = v;
+        });
+      }
+      const mission = record(raw.mission) ? raw.mission : {};
+      const str = (v, fallback = '') => (typeof v === 'string' ? v : fallback);
+      return {
+        title: str(raw.title),
+        summaries,
+        reference: { cuts, labels },
+        guidingQuestion: str(raw.guidingQuestion, DEFAULT_GUIDING_QUESTION),
+        showMystery: raw.showMystery !== false,
+        mission: {
+          enabled: mission.enabled === true,
+          question: str(mission.question),
+          title: str(mission.title),
+          preview: str(mission.preview)
+        }
+      };
     }
 
     function loadState() {
@@ -1946,15 +2079,15 @@ body.mission-active { background:#172431; color:#F1E5D0; }
     }
 
     // 根據切分點陣列（如 [2, 4, 7]）計算出各意義段區間陣列
-    function computeSegments(cuts) {
-      const sorted = [...new Set(cuts)].filter(n => n >= 1 && n <= 7).sort((a, b) => a - b);
+    function computeSegments(cuts, total = paraCount()) {
+      const sorted = [...new Set(cuts)].filter(n => n >= 1 && n < total).sort((a, b) => a - b);
       const segments = [];
       let start = 1;
       for (const cut of sorted) {
         segments.push({ start, end: cut, key: `${start}-${cut}` });
         start = cut + 1;
       }
-      segments.push({ start, end: 8, key: `${start}-8` });
+      segments.push({ start, end: total, key: `${start}-${total}` });
       return segments;
     }
 
@@ -1985,6 +2118,8 @@ body.mission-active { background:#172431; color:#F1E5D0; }
 
     function closeModal() {
       document.getElementById('modalBackdrop').classList.remove('open');
+      document.querySelector('#modalBackdrop .modal-dialog').classList.remove('wide');
+      setupDraft = null;
     }
 
     document.getElementById('modalBackdrop').addEventListener('click', closeModal);
@@ -1999,6 +2134,12 @@ body.mission-active { background:#172431; color:#F1E5D0; }
     }
 
     function render() {
+      if (!isModeAvailable(state.activeMode)) state.activeMode = 'reveal';
+      const lessonTitle = state.lesson.title.trim();
+      document.title = lessonTitle ? `偵探情報分析｜〈${lessonTitle}〉互動教學` : '偵探情報分析｜國文意義段互動教學';
+      document.getElementById('brandSubtitle').textContent = lessonTitle ? `〈${lessonTitle}〉案件檔案` : '國文意義段案件檔案';
+      document.getElementById('modeBtnMystery').style.display = isModeAvailable('mystery') ? '' : 'none';
+      document.getElementById('modeBtnMission').style.display = isModeAvailable('mission') ? '' : 'none';
       document.body.classList.toggle('case-active', ['mystery', 'mission'].includes(state.activeMode));
       document.body.classList.toggle('mission-active', state.activeMode === 'mission');
       // 更新頂部導覽列 active 狀態
@@ -2043,7 +2184,7 @@ body.mission-active { background:#172431; color:#F1E5D0; }
           <article class="intel-card ${p.revealed ? 'revealed' : 'sealed'}">
             <div class="intel-card-header">
               <div class="intel-num">自然段 ${numStr}</div>
-              <div class="intel-code">FILE #H-${numStr}</div>
+              <div class="intel-code">FILE #${numStr}</div>
             </div>
             <div class="intel-card-body" onclick="toggleReveal(${p.id})" role="button" tabindex="0">
               ${bodyContent}
@@ -2063,7 +2204,7 @@ body.mission-active { background:#172431; color:#F1E5D0; }
       return `
         <section class="control-bar">
           <div class="control-group">
-            <span class="badge badge-gold">已揭露：${revealedCount} / 8 段</span>
+            <span class="badge badge-gold">已揭露：${revealedCount} / ${paraCount()} 段</span>
             <span style="font-size:0.88rem; color:var(--text-secondary);">點擊情報卡即可揭露或隱藏各自然段摘要</span>
           </div>
           <div class="control-group">
@@ -2088,7 +2229,7 @@ body.mission-active { background:#172431; color:#F1E5D0; }
       state.paragraphs.forEach(p => { p.revealed = true; });
       saveState();
       render();
-      showToast('已揭露全部 8 個自然段情報');
+      showToast(`已揭露全部 ${paraCount()} 個自然段情報`);
     }
 
     function hideAll() {
@@ -2107,7 +2248,7 @@ body.mission-active { background:#172431; color:#F1E5D0; }
           <div style="font-size:0.9rem; color:var(--text-secondary);">修改後，所有教學模式將即時同步更新此自然段摘要。</div>
           <textarea id="editSummaryInput" class="form-textarea" rows="3">${escapeHtml(para.summary)}</textarea>
           <div style="display:flex; justify-content:space-between; align-items:center;">
-            <span style="font-size:0.82rem; color:var(--text-muted);">預設參考：${escapeHtml(DEFAULT_SUMMARIES[id - 1])}</span>
+            <span style="font-size:0.82rem; color:var(--text-muted);">預設參考：${escapeHtml(state.lesson.summaries[id - 1] || '')}</span>
             <button class="btn btn-secondary btn-sm" onclick="restoreSingleSummaryInput(${id})">填入預設摘要</button>
           </div>
         `,
@@ -2124,7 +2265,7 @@ body.mission-active { background:#172431; color:#F1E5D0; }
 
     function restoreSingleSummaryInput(id) {
       const el = document.getElementById('editSummaryInput');
-      if (el) el.value = DEFAULT_SUMMARIES[id - 1];
+      if (el) el.value = state.lesson.summaries[id - 1] || '';
     }
 
     function saveSummaryEdit(id) {
@@ -2147,7 +2288,7 @@ body.mission-active { background:#172431; color:#F1E5D0; }
     function confirmRestoreAllSummaries() {
       openModal({
         title: '恢復全部預設摘要',
-        bodyHtml: `<p style="margin:0;">確定要將 8 個自然段的摘要全部恢復為系統預設內容嗎？<br><span style="color:var(--text-secondary); font-size:0.9rem;">（此操作不會影響各小組的切分與分類紀錄）</span></p>`,
+        bodyHtml: `<p style="margin:0;">確定要將 ${paraCount()} 個自然段的摘要全部恢復為「課文設定」中的預設內容嗎？<br><span style="color:var(--text-secondary); font-size:0.9rem;">（此操作不會影響各小組的切分與分類紀錄）</span></p>`,
         footerHtml: `
           <button class="btn btn-secondary" onclick="closeModal()">取消</button>
           <button class="btn btn-primary" onclick="executeRestoreAllSummaries()">確定恢復</button>
@@ -2156,7 +2297,7 @@ body.mission-active { background:#172431; color:#F1E5D0; }
     }
 
     function executeRestoreAllSummaries() {
-      state.paragraphs.forEach((p, idx) => { p.summary = DEFAULT_SUMMARIES[idx]; });
+      state.paragraphs.forEach((p, idx) => { p.summary = state.lesson.summaries[idx] || p.summary; });
       saveState();
       render();
       closeModal();
@@ -2198,7 +2339,7 @@ body.mission-active { background:#172431; color:#F1E5D0; }
         </button>
       `;
 
-      // 建立 8 張自然段與 7 個剪切線的意義段分組軌道
+      // 建立 N 張自然段與 N-1 個剪切線的意義段分組軌道
       const trackHtml = segments.map((seg, segIdx) => {
         const labelVal = data.labels[seg.key] || '';
         let cardsRowHtml = '';
@@ -2242,7 +2383,7 @@ body.mission-active { background:#172431; color:#F1E5D0; }
         `;
 
         // 意義段之間的已切分分界線
-        const betweenCutHtml = seg.end < 8
+        const betweenCutHtml = seg.end < paraCount()
           ? `<div class="cut-divider is-cut" onclick="toggleCut(${seg.end})" title="點擊取消自然段 ${seg.end} 與 ${seg.end + 1} 之間的分界" role="button" tabindex="0">
                <div class="cut-btn-circle">${SVG_ICONS.scissors}</div>
              </div>`
@@ -2523,13 +2664,15 @@ body.mission-active { background:#172431; color:#F1E5D0; }
       const confirmedGroups = state.groups.filter(g => g.confirmed);
       const pendingGroups = state.groups.filter(g => !g.confirmed);
 
-      // 統計 7 個切分點（僅計入已確認的小組）
-      const cutCounts = [1, 2, 3, 4, 5, 6, 7].map(pos =>
+      // 統計 N-1 個切分點（僅計入已確認的小組）
+      const n = paraCount();
+      const cutPositions = Array.from({ length: n - 1 }, (_, i) => i + 1);
+      const cutCounts = cutPositions.map(pos =>
         confirmedGroups.filter(g => g.cuts.includes(pos)).length
       );
       const totalConfirmed = confirmedGroups.length;
 
-      // 頂部自然段 1~8 標頭
+      // 頂部自然段 1~N 標頭
       const headerSlotsHtml = state.paragraphs.map(p => `
         <div class="compare-header-slot">
           <div class="p-num">自然段 ${String(p.id).padStart(2, '0')}</div>
@@ -2581,8 +2724,8 @@ body.mission-active { background:#172431; color:#F1E5D0; }
              目前尚無已確認的小組結果。請先至「02 情報重組」完成並點擊「確認本組結果」。
            </div>`;
 
-      // 7 個切分點統計視覺列
-      const statsItemsHtml = [1, 2, 3, 4, 5, 6, 7].map((pos, idx) => {
+      // N-1 個切分點統計視覺列
+      const statsItemsHtml = cutPositions.map((pos, idx) => {
         const count = cutCounts[idx];
         const pct = totalConfirmed > 0 ? Math.round((count / totalConfirmed) * 100) : 0;
         return `
@@ -2621,12 +2764,12 @@ body.mission-active { background:#172431; color:#F1E5D0; }
         </section>
 
         <section class="compare-board">
-          <div class="compare-table">
+          <div class="compare-table" style="--para-count:${n}; --cut-cols:${n * 2}; min-width:${Math.max(1080, 200 + n * 120)}px;">
             <!-- 自然段對齊標頭 -->
             <div class="compare-row">
               <div class="compare-row-info" style="background:rgba(12,20,33,0.65);">
                 <div class="compare-row-title" style="color:var(--accent-gold); font-size:0.92rem;">自然段編號對齊</div>
-                <div class="compare-row-meta">由左至右 1 → 8</div>
+                <div class="compare-row-meta">由左至右 1 → ${n}</div>
               </div>
               <div class="compare-slots">${headerSlotsHtml}</div>
             </div>
@@ -2634,7 +2777,7 @@ body.mission-active { background:#172431; color:#F1E5D0; }
             <!-- 已確認小組列 -->
             ${confirmedRowsHtml}
 
-            <!-- 7 個切分點統計列 -->
+            <!-- N-1 個切分點統計列 -->
             <div class="compare-row" style="margin-top:4px;">
               <div class="compare-row-info" style="background:rgba(212,163,89,0.08); border-color:var(--accent-gold-border);">
                 <div class="compare-row-title" style="color:var(--accent-gold); font-size:0.92rem;">切分位置統計</div>
@@ -2662,10 +2805,54 @@ body.mission-active { background:#172431; color:#F1E5D0; }
     }
 
     /* ==========================================================================
-       8. 模式 04：文章審視（預設四意義段架構、暫時隱藏、疑點標記）
+       8. 模式 04：文章審視（依教師參考或全班共識產生架構、暫時隱藏、疑點標記）
        ========================================================================== */
+    function getReviewSource() {
+      const consensusHasData = state.consensus.cuts.length > 0 || Object.values(state.consensus.labels).some(v => String(v).trim());
+      let source = state.reviewSource;
+      if (source === 'reference' && !hasReference()) source = null;
+      if (!source) source = hasReference() ? 'reference' : 'consensus';
+      return { source, consensusHasData };
+    }
+
+    function getReviewStructure() {
+      const { source, consensusHasData } = getReviewSource();
+      const data = source === 'reference' ? state.lesson.reference : state.consensus;
+      if (source === 'consensus' && !consensusHasData) return [];
+      return computeSegments(data.cuts).map((seg, idx) => ({
+        ...seg,
+        order: `第${chineseNumber(idx + 1)}意義段`,
+        title: (data.labels[seg.key] || '').trim() || '（尚未命名）'
+      }));
+    }
+
+    function setReviewSource(source) {
+      state.reviewSource = source;
+      saveState(true);
+      render();
+    }
+
     function renderReviewMode() {
-      const segments = PRESET_REVIEW_STRUCTURE;
+      const segments = getReviewStructure();
+      const { source } = getReviewSource();
+      const sourceSwitchHtml = `
+        <div class="control-group">
+          <span style="font-size:0.86rem; color:var(--text-secondary);">架構來源</span>
+          ${hasReference() ? `<button class="btn btn-sm ${source === 'reference' ? 'btn-primary' : 'btn-secondary'}" onclick="setReviewSource('reference')">教師參考</button>` : ''}
+          <button class="btn btn-sm ${source === 'consensus' ? 'btn-primary' : 'btn-secondary'}" onclick="setReviewSource('consensus')">全班共識</button>
+        </div>`;
+      if (segments.length === 0) {
+        return `
+          <section class="control-bar" style="padding:10px 16px;">${sourceSwitchHtml}</section>
+          <section class="review-empty">
+            <h2>尚無可審視的文章架構</h2>
+            <p>請先在「02 情報重組」的「全班共識」完成意義段切分與命名，或在「課文設定」中填寫教師參考的意義段劃分。</p>
+            <div class="control-group" style="justify-content:center;">
+              <button class="btn btn-primary" onclick="jumpToRegroupTab('consensus')">前往全班共識</button>
+              <button class="btn btn-secondary" onclick="openSetupModal()">開啟課文設定</button>
+            </div>
+          </section>`;
+      }
       const hiddenCount = segments.filter(seg => state.review[seg.key]?.hidden).length;
       const flaggedCount = segments.filter(seg => state.review[seg.key]?.flagged).length;
 
@@ -2740,10 +2927,11 @@ body.mission-active { background:#172431; color:#F1E5D0; }
       return `
         <section class="control-bar" style="padding:10px 16px;">
           <div class="control-group">
-            <span class="badge badge-gold">文章審視架構：4 個意義段</span>
+            <span class="badge badge-gold">文章審視架構：${segments.length} 個意義段</span>
             <span class="badge ${flaggedCount > 0 ? 'badge-gold' : 'badge-muted'}">已標記疑點：${flaggedCount} 處</span>
             ${hiddenCount > 0 ? `<span class="badge badge-muted">暫時隱藏：${hiddenCount} 段</span>` : ''}
           </div>
+          ${sourceSwitchHtml}
           <div class="control-group">
             <button class="btn btn-primary btn-sm" onclick="restoreAllReviewVisibility()">${SVG_ICONS.eye} 恢復完整顯示</button>
           </div>
@@ -2752,18 +2940,18 @@ body.mission-active { background:#172431; color:#F1E5D0; }
         <section class="mindmap-wrapper" style="padding:4px 0 8px;">
           <div class="root-node" style="padding:12px 34px;">
             <div class="root-sub">文章架構總覽</div>
-            <h2 style="font-size:1.55rem;">名偵探福爾摩斯</h2>
+            <h2 style="font-size:1.55rem;">${escapeHtml(state.lesson.title.trim() || '未命名課文')}</h2>
           </div>
           <div class="tree-stem" style="height:18px;"></div>
-          <div class="tree-branches">
+          <div class="tree-branches" style="--branch-cols:${Math.min(segments.length, 4)};">
             ${cardsHtml}
           </div>
-          <div class="review-guiding-bar">
+          ${state.lesson.guidingQuestion.trim() ? `<div class="review-guiding-bar">
             <span class="review-guiding-tag">核心引導問題</span>
-            <span class="review-guiding-text">這些內容都符合文章的主題嗎？</span>
-          </div>
+            <span class="review-guiding-text">${escapeHtml(state.lesson.guidingQuestion)}</span>
+          </div>` : ''}
         </section>
-        <div style="display:flex; justify-content:flex-end; padding:12px 0;"><button class="btn btn-primary" onclick="switchMode('mission')">下一階段 →</button></div>
+        ${isModeAvailable('mission') ? `<div style="display:flex; justify-content:flex-end; padding:12px 0;"><button class="btn btn-primary" onclick="switchMode('mission')">下一階段 →</button></div>` : ''}
       `;
     }
 
@@ -2776,9 +2964,10 @@ body.mission-active { background:#172431; color:#F1E5D0; }
           <path d="M30 156v-16c0-26 20-43 45-43s45 17 45 43v16z" fill="#B4C1CF" />
           <path d="M38 178h74" stroke="#8A9BAD" stroke-width="2" />
         </g>`).join('');
+      const mission = state.lesson.mission;
       return `<section class="mission-stage" aria-labelledby="mission-question">
         <p class="mission-eyebrow mission-enter">NEXT MISSION</p>
-        <h2 class="mission-question mission-enter" id="mission-question">正確的資訊，就一定是合適的資訊嗎？</h2>
+        <h2 class="mission-question mission-enter" id="mission-question">${escapeHtml(mission.question)}</h2>
         <svg class="mission-visual mission-enter" viewBox="0 0 930 300" role="img" aria-labelledby="mission-art-title" xmlns="http://www.w3.org/2000/svg">
           <title id="mission-art-title">五張相同的未知身分情報卡，中央疊放帶有問號的放大鏡。</title>
           ${cards}
@@ -2789,8 +2978,8 @@ body.mission-active { background:#172431; color:#F1E5D0; }
           </g>
           <text x="465" y="177" text-anchor="middle" font-family="var(--font-sans)" font-size="112" fill="#F1E5D0">?</text>
         </svg>
-        <h3 class="mission-title mission-enter">606 情報局</h3>
-        <p class="mission-preview mission-enter">下一節課｜調查任務即將展開</p>
+        ${mission.title.trim() ? `<h3 class="mission-title mission-enter">${escapeHtml(mission.title)}</h3>` : ''}
+        ${mission.preview.trim() ? `<p class="mission-preview mission-enter">${escapeHtml(mission.preview)}</p>` : ''}
         <button class="mission-back" onclick="switchMode('review')">← 返回文章審視</button>
       </section>`;
     }
@@ -2835,16 +3024,28 @@ body.mission-active { background:#172431; color:#F1E5D0; }
        9. 教師參考答案、JSON 備份、全螢幕與課堂重置
        ========================================================================== */
     function openReferenceModal() {
+      if (!hasReference()) {
+        openModal({
+          title: '教師備課參考｜意義段劃分建議',
+          bodyHtml: `<p style="margin:0;">目前這一課尚未設定參考的意義段劃分。<br><span style="color:var(--text-secondary); font-size:0.9rem;">可在「課文設定」的自然段清單中點擊「在此分段」並填寫意義段名稱。</span></p>`,
+          footerHtml: `
+            <button class="btn btn-secondary" onclick="closeModal()">關閉</button>
+            <button class="btn btn-primary" onclick="openSetupModal()">開啟課文設定</button>
+          `
+        });
+        return;
+      }
+      const ref = state.lesson.reference;
+      const itemsHtml = computeSegments(ref.cuts).map(seg => {
+        const range = seg.start === seg.end ? `第 ${seg.start} 自然段` : `第 ${seg.start}～${seg.end} 自然段`;
+        const name = (ref.labels[seg.key] || '').trim();
+        return `<div class="ref-item"><span class="ref-range">${range}</span><span class="ref-name">${name ? escapeHtml(name) : '<span style="color:var(--text-muted); font-weight:500;">（未命名）</span>'}</span></div>`;
+      }).join('');
       openModal({
         title: '教師備課參考｜意義段劃分建議',
         bodyHtml: `
           <div style="font-size:0.9rem; color:var(--text-secondary);">此處為備課參考，預設隱藏不對學生顯示，亦不會自動覆蓋任何小組或全班共識結果。</div>
-          <div class="ref-list">
-            <div class="ref-item"><span class="ref-range">第 1～2 自然段</span><span class="ref-name">福爾摩斯的創作起源</span></div>
-            <div class="ref-item"><span class="ref-range">第 3～4 自然段</span><span class="ref-name">福爾摩斯與華生</span></div>
-            <div class="ref-item"><span class="ref-range">第 5～7 自然段</span><span class="ref-name">福爾摩斯的推理實例</span></div>
-            <div class="ref-item"><span class="ref-range">第 8 自然段</span><span class="ref-name">福爾摩斯的魅力與影響</span></div>
-          </div>
+          <div class="ref-list">${itemsHtml}</div>
         `,
         footerHtml: `
           <button class="btn btn-secondary" onclick="closeModal()">關閉</button>
@@ -2865,8 +3066,8 @@ body.mission-active { background:#172431; color:#F1E5D0; }
     }
 
     function executeLoadReference() {
-      state.consensus.cuts = [...REFERENCE_SOLUTION.cuts];
-      state.consensus.labels = JSON.parse(JSON.stringify(REFERENCE_SOLUTION.labels));
+      state.consensus.cuts = [...state.lesson.reference.cuts];
+      state.consensus.labels = cloneData(state.lesson.reference.labels);
       state.consensus.confirmed = false;
       state.activeTabId = 'consensus';
       state.activeMode = 'regroup';
@@ -2880,7 +3081,7 @@ body.mission-active { background:#172431; color:#F1E5D0; }
       openModal({
         title: '課堂紀錄備份（匯出 / 匯入 JSON）',
         bodyHtml: `
-          <p style="margin:0; font-size:0.94rem; color:var(--text-secondary);">您可以將目前的自然段摘要、各組分類、全班共識與文章審視疑點匯出為 JSON 檔案，以便跨堂課或跨裝置還原。</p>
+          <p style="margin:0; font-size:0.94rem; color:var(--text-secondary);">「課堂紀錄」包含課文設定、自然段摘要、各組分類、全班共識與文章審視疑點，可跨堂課或跨裝置還原。<br>若只想把這一課的設定分享給其他老師，請到「課文設定」使用「匯出課文設定」。</p>
           <div style="display:flex; gap:12px; flex-wrap:wrap; margin-top:6px;">
             <button class="btn btn-primary" style="flex:1;" onclick="exportJsonBackup()">匯出課堂紀錄 (.json)</button>
             <button class="btn btn-secondary" style="flex:1;" onclick="triggerImportJson()">匯入課堂紀錄 (.json)</button>
@@ -2897,7 +3098,7 @@ body.mission-active { background:#172431; color:#F1E5D0; }
         const a = document.createElement('a');
         const dateStr = new Date().toISOString().slice(0, 10);
         a.href = url;
-        a.download = `偵探情報分析_課堂紀錄_${dateStr}.json`;
+        a.download = `偵探情報分析_${safeFileName(state.lesson.title) || '課堂'}_課堂紀錄_${dateStr}.json`;
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
@@ -2909,6 +3110,10 @@ body.mission-active { background:#172431; color:#F1E5D0; }
       }
     }
 
+    function safeFileName(name) {
+      return String(name || '').trim().replace(/[\\/:*?"<>|\s]+/g, '_').slice(0, 40);
+    }
+
     function triggerImportJson() {
       const input = document.getElementById('importFileInput');
       input.value = '';
@@ -2917,14 +3122,25 @@ body.mission-active { background:#172431; color:#F1E5D0; }
 
     function validateImportedState(data) {
       const record = value => value !== null && typeof value === 'object' && !Array.isArray(value);
-      const labels = value => record(value) && Object.entries(value).every(([key, text]) => /^[1-8]-[1-8]$/.test(key) && typeof text === 'string');
-      const grouping = value => record(value) && Array.isArray(value.cuts) && value.cuts.every(n => Number.isInteger(n) && n >= 1 && n <= 7) && labels(value.labels) && typeof value.confirmed === 'boolean';
-      if (!record(data) || !Array.isArray(data.paragraphs) || data.paragraphs.length !== 8 ||
+      const n = record(data) && Array.isArray(data.paragraphs) ? data.paragraphs.length : 0;
+      const inRange = key => {
+        const m = /^(\d+)-(\d+)$/.exec(key);
+        return !!m && +m[1] >= 1 && +m[2] <= n && +m[1] <= +m[2];
+      };
+      const labels = value => record(value) && Object.entries(value).every(([key, text]) => inRange(key) && typeof text === 'string');
+      const grouping = value => record(value) && Array.isArray(value.cuts) && value.cuts.every(c => Number.isInteger(c) && c >= 1 && c < n) && labels(value.labels) && typeof value.confirmed === 'boolean';
+      if (data && data.lesson) {
+        data.lesson = validateLesson(data.lesson);
+        if (data.lesson.summaries.length !== n) throw new Error('格式不符');
+      } else if (n !== 8) {
+        throw new Error('格式不符');
+      }
+      if (!record(data) || n < MIN_PARAS || n > MAX_PARAS ||
           !data.paragraphs.every((p, i) => record(p) && p.id === i + 1 && typeof p.summary === 'string' && typeof p.revealed === 'boolean') ||
           !Array.isArray(data.groups) || !data.groups.length ||
           !data.groups.every(g => grouping(g) && typeof g.id === 'string' && /^[A-Za-z0-9_-]+$/.test(g.id) && g.id !== 'consensus' && typeof g.name === 'string') ||
           new Set(data.groups.map(g => g.id)).size !== data.groups.length || !grouping(data.consensus) ||
-          (data.review != null && (!record(data.review) || !Object.entries(data.review).every(([key, value]) => /^[1-8]-[1-8]$/.test(key) && record(value) &&
+          (data.review != null && (!record(data.review) || !Object.entries(data.review).every(([key, value]) => inRange(key) && record(value) &&
             (value.note === undefined || typeof value.note === 'string') &&
             (value.hidden === undefined || typeof value.hidden === 'boolean') &&
             (value.flagged === undefined || typeof value.flagged === 'boolean'))))) {
@@ -2942,6 +3158,22 @@ body.mission-active { background:#172431; color:#F1E5D0; }
       reader.onload = function (e) {
         try {
           const parsed = JSON.parse(e.target.result);
+          // 單純的課文設定檔：在設定視窗中則載入草稿，否則直接換成這一課（清空課堂紀錄）
+          if (parsed && parsed.type === LESSON_FILE_TYPE) {
+            const lesson = validateLesson(parsed.lesson);
+            if (setupDraft) {
+              setupDraft = draftFromLesson(lesson);
+              renderSetupBody();
+              showToast('已載入課文設定，確認後請按「套用設定」');
+            } else {
+              state = createInitialState(lesson);
+              saveState();
+              render();
+              closeModal();
+              showToast(`已載入課文「${lesson.title || '未命名課文'}」`);
+            }
+            return;
+          }
           // 完整驗證通過後才替換記憶體與 localStorage，失敗不影響目前課堂。
           const imported = migrateState(validateImportedState(parsed));
           state = imported;
@@ -2979,7 +3211,7 @@ body.mission-active { background:#172431; color:#F1E5D0; }
         title: '重置整堂課資料',
         bodyHtml: `
           <p style="margin:0; color:#f4b3b3; font-weight:700;">警告：此操作將清除本堂課的所有紀錄！</p>
-          <p style="margin:0; font-size:0.94rem; color:var(--text-secondary);">包含：情境推理調查進度、自然段揭露狀態與修改過的摘要、所有小組分類、全班共識以及文章審視疑點，全部將恢復為初始狀態。建議重置前可先「匯出」備份。</p>
+          <p style="margin:0; font-size:0.94rem; color:var(--text-secondary);">包含：情境推理調查進度、自然段揭露狀態與修改過的摘要、所有小組分類、全班共識以及文章審視疑點，全部將恢復為初始狀態（「課文設定」會保留）。建議重置前可先「匯出」備份。</p>
         `,
         footerHtml: `
           <button class="btn btn-secondary" onclick="closeModal()">取消</button>
@@ -2989,7 +3221,7 @@ body.mission-active { background:#172431; color:#F1E5D0; }
     }
 
     function executeResetAll() {
-      state = createInitialState();
+      state = createInitialState(state.lesson);
       saveState();
       render();
       closeModal();
@@ -2997,7 +3229,284 @@ body.mission-active { background:#172431; color:#F1E5D0; }
     }
 
     /* ==========================================================================
-       10. 啟動應用程式
+       10. 課文設定（公版設定編輯器）
+       ========================================================================== */
+    let setupDraft = null;
+
+    function draftFromLesson(lesson) {
+      const l = cloneData(lesson);
+      return {
+        title: l.title,
+        summaries: l.summaries,
+        cuts: l.reference.cuts,
+        labels: l.reference.labels,
+        guidingQuestion: l.guidingQuestion,
+        showMystery: l.showMystery,
+        mission: l.mission
+      };
+    }
+
+    function lessonFromDraft(d) {
+      return validateLesson({
+        title: d.title.trim(),
+        summaries: d.summaries.map(t => t.trim()),
+        reference: { cuts: d.cuts, labels: d.labels },
+        guidingQuestion: d.guidingQuestion.trim(),
+        showMystery: d.showMystery,
+        mission: {
+          enabled: d.mission.enabled,
+          question: d.mission.question.trim(),
+          title: d.mission.title.trim(),
+          preview: d.mission.preview.trim()
+        }
+      });
+    }
+
+    // 切分點或段數改變後，盡量保留原本的意義段名稱：段數相同依順序對應，否則依區間對應
+    function remapLabels(oldCuts, oldN, oldLabels, newCuts, newN) {
+      const oldSegs = computeSegments(oldCuts, oldN);
+      const newSegs = computeSegments(newCuts, newN);
+      const next = {};
+      newSegs.forEach((seg, i) => {
+        const val = oldSegs.length === newSegs.length ? oldLabels[oldSegs[i].key] : oldLabels[seg.key];
+        if (val) next[seg.key] = val;
+      });
+      return next;
+    }
+
+    function openSetupModal() {
+      setupDraft = draftFromLesson(state.lesson);
+      openModal({
+        title: '課文設定｜把這份教材換成任何一課',
+        bodyHtml: '',
+        footerHtml: `
+          <button class="btn btn-secondary" onclick="closeModal()">取消</button>
+          <button class="btn btn-primary" onclick="applySetup()">${SVG_ICONS.check} 套用設定</button>
+        `
+      });
+      document.querySelector('#modalBackdrop .modal-dialog').classList.add('wide');
+      renderSetupBody();
+    }
+
+    function renderSetupBody() {
+      const d = setupDraft;
+      if (!d) return;
+      const body = document.getElementById('modalBody');
+      const scrollTop = body.scrollTop;
+      const n = d.summaries.length;
+      const countChanged = n !== paraCount();
+      const segs = computeSegments(d.cuts, n);
+
+      const segHtml = segs.map((seg, segIdx) => {
+        let rows = '';
+        for (let i = seg.start; i <= seg.end; i++) {
+          rows += `
+            <div class="setup-para">
+              <span class="para-tag">自然段 ${String(i).padStart(2, '0')}</span>
+              <textarea class="form-textarea" rows="2" placeholder="輸入第 ${i} 段的摘要（可按 Enter 換行）" oninput="setupDraft.summaries[${i - 1}] = this.value">${escapeHtml(d.summaries[i - 1])}</textarea>
+              <div style="display:flex; flex-direction:column; gap:4px;">
+                <button class="card-action-btn" title="在此段之後插入一段" onclick="setupInsertPara(${i})">${SVG_ICONS.plus}</button>
+                ${n > MIN_PARAS ? `<button class="card-action-btn" title="刪除此段" onclick="setupRemovePara(${i})">✕</button>` : ''}
+              </div>
+            </div>`;
+          if (i < seg.end) {
+            rows += `<button class="setup-cut" onclick="setupToggleCut(${i})">${SVG_ICONS.scissors} 在此分段</button>`;
+          }
+        }
+        const cutAfter = seg.end < n
+          ? `<button class="setup-cut is-cut" onclick="setupToggleCut(${seg.end})">${SVG_ICONS.scissors} 已分段（點擊取消）</button>`
+          : '';
+        return `
+          <div class="setup-seg" style="${segColorStyle(segIdx)}">
+            <div class="segment-header">
+              <span class="segment-range-tag">${formatRangeText(seg.start, seg.end)}</span>
+              <input type="text" class="segment-label-input" placeholder="參考意義段名稱（選填）" value="${escapeHtml(d.labels[seg.key] || '')}" oninput="setupDraft.labels['${seg.key}'] = this.value" />
+            </div>
+            ${rows}
+          </div>${cutAfter}`;
+      }).join('');
+
+      body.innerHTML = `
+        <div class="setup-section">
+          <h4>快速開始
+            <span class="setup-actions">
+              <button class="btn btn-secondary btn-sm" onclick="setupLoadPreset('blank')">清空為新課文</button>
+              <button class="btn btn-secondary btn-sm" onclick="setupLoadPreset('sample')">載入範例（名偵探福爾摩斯）</button>
+            </span>
+          </h4>
+          <p class="setup-hint">填好課名與各自然段摘要即可上課；參考意義段、引導問題與下集預告皆為選填。設定可匯出成檔案，分享給其他老師或下次直接匯入。</p>
+          <div class="setup-actions">
+            <button class="btn btn-secondary btn-sm" onclick="exportLessonFile()">匯出課文設定 (.json)</button>
+            <button class="btn btn-secondary btn-sm" onclick="triggerImportJson()">匯入課文設定 (.json)</button>
+          </div>
+        </div>
+
+        <div class="setup-section">
+          <h4>課名</h4>
+          <input type="text" class="form-input" maxlength="40" placeholder="例如：名偵探福爾摩斯" value="${escapeHtml(d.title)}" oninput="setupDraft.title = this.value" />
+        </div>
+
+        <div class="setup-section">
+          <h4>自然段摘要與參考意義段 <span class="badge badge-gold">共 ${n} 段・${segs.length} 個意義段</span></h4>
+          <p class="setup-hint">每格是一個自然段的摘要，會出現在「01 情報揭露」的情報卡上。點擊段與段之間的「在此分段」可設定教師參考答案，並在色塊上方填寫意義段名稱（學生畫面預設看不到）。</p>
+          ${countChanged ? `<div class="setup-warn">自然段數量已由 ${paraCount()} 段改為 ${n} 段：套用後會清除目前各組切分、全班共識、文章審視紀錄與揭露狀態。</div>` : ''}
+          ${segHtml}
+          <div class="setup-actions">
+            <button class="btn btn-secondary btn-sm" onclick="setupInsertPara(${n})" ${n >= MAX_PARAS ? 'disabled' : ''}>${SVG_ICONS.plus} 在最後新增一段</button>
+            <button class="btn btn-secondary btn-sm" onclick="setupToggleBulk()">批次貼上摘要</button>
+          </div>
+          <div id="setupBulkBox" style="display:none; flex-direction:column; gap:8px;">
+            <p class="setup-hint">每一行為一個自然段（空白行會略過），貼上後會取代上方全部摘要並清除參考分段。</p>
+            <textarea id="setupBulkInput" class="form-textarea" rows="6" placeholder="第一段摘要&#10;第二段摘要&#10;第三段摘要"></textarea>
+            <div><button class="btn btn-primary btn-sm" onclick="setupApplyBulk()">套用批次內容</button></div>
+          </div>
+        </div>
+
+        <div class="setup-section">
+          <h4>04 文章審視</h4>
+          <label class="setup-field">核心引導問題（留空則不顯示）
+            <input type="text" class="form-input" value="${escapeHtml(d.guidingQuestion)}" oninput="setupDraft.guidingQuestion = this.value" />
+          </label>
+          <p class="setup-hint">文章審視的架構會優先採用上方的參考意義段；未設定時改用「全班共識」的結果，上課時也可在該頁切換。</p>
+        </div>
+
+        <div class="setup-section">
+          <h4>暖身與結尾</h4>
+          <label class="setup-check"><input type="checkbox" ${d.showMystery ? 'checked' : ''} onchange="setupDraft.showMystery = this.checked" /> 顯示「00 情境推理」暖身活動（停了的鐘：起因・經過・結果）</label>
+          <label class="setup-check"><input type="checkbox" ${d.mission.enabled ? 'checked' : ''} onchange="setupDraft.mission.enabled = this.checked; renderSetupBody();" /> 顯示「05 下集預告」</label>
+          ${d.mission.enabled ? `
+            <label class="setup-field">預告提問
+              <input type="text" class="form-input" placeholder="例如：正確的資訊，就一定是合適的資訊嗎？" value="${escapeHtml(d.mission.question)}" oninput="setupDraft.mission.question = this.value" />
+            </label>
+            <label class="setup-field">預告標題（選填）
+              <input type="text" class="form-input" placeholder="例如：606 情報局" value="${escapeHtml(d.mission.title)}" oninput="setupDraft.mission.title = this.value" />
+            </label>
+            <label class="setup-field">預告說明（選填）
+              <input type="text" class="form-input" placeholder="例如：下一節課｜調查任務即將展開" value="${escapeHtml(d.mission.preview)}" oninput="setupDraft.mission.preview = this.value" />
+            </label>` : ''}
+        </div>
+      `;
+      body.scrollTop = scrollTop;
+    }
+
+    function setupToggleCut(pos) {
+      const d = setupDraft;
+      const n = d.summaries.length;
+      const oldCuts = [...d.cuts];
+      d.cuts = d.cuts.includes(pos) ? d.cuts.filter(c => c !== pos) : [...d.cuts, pos].sort((a, b) => a - b);
+      // 切分改變時僅保留區間未變動的名稱
+      const keys = new Set(computeSegments(d.cuts, n).map(seg => seg.key));
+      const next = {};
+      Object.entries(d.labels).forEach(([k, v]) => { if (keys.has(k)) next[k] = v; });
+      d.labels = next;
+      renderSetupBody();
+    }
+
+    // 在第 pos 段之後插入新的一段，新段落併入第 pos 段所屬的意義段
+    function setupInsertPara(pos) {
+      const d = setupDraft;
+      const n = d.summaries.length;
+      if (n >= MAX_PARAS) { showToast(`最多 ${MAX_PARAS} 個自然段`); return; }
+      const shifted = d.cuts.map(c => (c >= pos ? c + 1 : c));
+      d.labels = remapLabels(d.cuts, n, d.labels, shifted, n + 1);
+      d.cuts = shifted;
+      d.summaries.splice(pos, 0, '');
+      renderSetupBody();
+    }
+
+    function setupRemovePara(pos) {
+      const d = setupDraft;
+      const n = d.summaries.length;
+      if (n <= MIN_PARAS) return;
+      const shifted = [...new Set(d.cuts.map(c => (c >= pos ? c - 1 : c)))].filter(c => c >= 1 && c < n - 1);
+      d.labels = remapLabels(d.cuts, n, d.labels, shifted, n - 1);
+      d.cuts = shifted;
+      d.summaries.splice(pos - 1, 1);
+      renderSetupBody();
+    }
+
+    function setupToggleBulk() {
+      const box = document.getElementById('setupBulkBox');
+      if (!box) return;
+      const open = box.style.display === 'none';
+      box.style.display = open ? 'flex' : 'none';
+      if (open) {
+        const input = document.getElementById('setupBulkInput');
+        input.value = setupDraft.summaries.filter(t => t.trim()).map(t => t.replace(/\n+/g, ' ')).join('\n');
+        input.focus();
+      }
+    }
+
+    function setupApplyBulk() {
+      const input = document.getElementById('setupBulkInput');
+      const lines = (input ? input.value : '').split(/\r?\n/).map(t => t.trim()).filter(Boolean);
+      if (lines.length < MIN_PARAS || lines.length > MAX_PARAS) {
+        showToast(`請輸入 ${MIN_PARAS}～${MAX_PARAS} 行（每行一段）`);
+        return;
+      }
+      setupDraft.summaries = lines;
+      setupDraft.cuts = [];
+      setupDraft.labels = {};
+      renderSetupBody();
+      showToast(`已建立 ${lines.length} 個自然段`);
+    }
+
+    function setupLoadPreset(kind) {
+      setupDraft = draftFromLesson(kind === 'sample' ? SAMPLE_LESSON : BLANK_LESSON);
+      renderSetupBody();
+      showToast(kind === 'sample' ? '已載入範例課文（尚未套用）' : '已清空，請輸入新課文（尚未套用）');
+    }
+
+    function exportLessonFile() {
+      let lesson;
+      try {
+        lesson = lessonFromDraft(setupDraft);
+      } catch (e) {
+        showToast('課文設定格式有誤，無法匯出');
+        return;
+      }
+      const blob = new Blob([JSON.stringify({ type: LESSON_FILE_TYPE, version: 1, lesson }, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `課文設定_${safeFileName(lesson.title) || '未命名課文'}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('已匯出課文設定');
+    }
+
+    function applySetup() {
+      const d = setupDraft;
+      if (!d) return;
+      if (!d.title.trim()) { showToast('請輸入課名'); return; }
+      const emptyIdx = d.summaries.findIndex(t => !t.trim());
+      if (emptyIdx >= 0) { showToast(`第 ${emptyIdx + 1} 段摘要尚未填寫`); return; }
+      if (d.mission.enabled && !d.mission.question.trim()) { showToast('請填寫下集預告的提問，或取消顯示「05 下集預告」'); return; }
+
+      const lesson = lessonFromDraft(d);
+      const oldLesson = state.lesson;
+      if (lesson.summaries.length !== paraCount()) {
+        // 段數改變：舊的切分紀錄已無法對應，重新建立課堂（保留情境推理進度）
+        const mystery = state.mystery;
+        state = createInitialState(lesson);
+        state.mystery = mystery;
+      } else {
+        // 段數相同：只更新設定中有變動的摘要，保留課堂中老師臨時修改過的內容與各組紀錄
+        state.paragraphs.forEach((p, i) => {
+          if (lesson.summaries[i] !== oldLesson.summaries[i]) p.summary = lesson.summaries[i];
+        });
+        state.lesson = lesson;
+      }
+      saveState();
+      closeModal();
+      render();
+      showToast(`已套用課文「${lesson.title}」`);
+    }
+
+    /* ==========================================================================
+       11. 啟動應用程式
        ========================================================================== */
     render();
     saveState(true);
