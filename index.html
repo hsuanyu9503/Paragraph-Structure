@@ -1528,6 +1528,15 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     }
 
     /* 課文設定（公版設定編輯器） */
+    /* 教材庫與課文全文 */
+    .lib-list { display:flex; flex-direction:column; gap:8px; }
+    .lib-row { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; padding:10px 12px; border:1px solid var(--border-subtle); border-radius:var(--radius-sm); background:var(--bg-base); }
+    .lib-row.is-current { border-color:var(--accent-gold-border); background:rgba(212,163,89,0.08); }
+    .lib-main { min-width:0; display:flex; flex-direction:column; gap:3px; }
+    .lib-title { font-weight:800; font-size:1.02rem; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+    .lib-meta { font-size:.82rem; color:var(--text-secondary); }
+    .lib-actions { display:flex; gap:6px; flex-wrap:wrap; }
+    .btn[disabled] { opacity:.5; pointer-events:none; }
     .modal-dialog.wide { max-width: 920px; }
     .modal-dialog.wide .modal-body { max-height: min(70vh, 760px); overflow-y: auto; }
     .setup-section { display: flex; flex-direction: column; gap: 10px; padding: 14px; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background: rgba(12, 20, 33, 0.35); }
@@ -1698,6 +1707,14 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
         <span class="save-dot"></span>
         <span id="saveStatusText">已就緒</span>
       </div>
+      <button class="tool-btn" onclick="openLibraryModal()" title="選擇、新增或刪除課文">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+        教材庫
+      </button>
+      <button class="tool-btn" onclick="openWhiteboardLink()" title="在電子白板打開這一課的課文">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="8" y1="13" x2="16" y2="13"></line><line x1="8" y1="17" x2="16" y2="17"></line></svg>
+        課文全文
+      </button>
       <button class="tool-btn highlight" onclick="openSetupModal()" title="設定課名、自然段摘要、參考答案與各階段文字">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
         課文設定
@@ -1855,9 +1872,10 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
     /* ==========================================================================
        2. 狀態初始化與 localStorage 管理
        ========================================================================== */
-    function createInitialState(lesson = SAMPLE_LESSON) {
+    function createInitialState(lesson = SAMPLE_LESSON, lessonId = '') {
       lesson = cloneData(lesson);
       return {
+        lessonId: LESSON_ID_RE.test(lessonId) ? lessonId : JSON.stringify(lesson) === JSON.stringify(SAMPLE_LESSON) ? SAMPLE_LESSON_ID : newLibId('L'),
         lesson,
         activeMode: 'cover',
         reviewSource: null,
@@ -1887,6 +1905,15 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
        00 課文封面（課名、作者／出處、可置入封面圖片）
        ========================================================================== */
     const MODES = ['cover', 'reveal', 'regroup', 'compare', 'review', 'mindmap'];
+    // 教材庫（需在讀取存檔之前宣告）
+    const LIB_DB_NAME = 'read_structure_library';
+    const LESSON_ID_RE = /^L[a-z0-9]{4,40}$/;
+    const WHITEBOARD_URL_RE = /^https?:\/\/[^\s<>"']+$/i;
+    const SAMPLE_LESSON_ID = 'Lsample'; // 預設範例課固定編號
+    let libDbPromise = null;
+    let libSaveTimer = null;
+    let libLastSig = '';
+    let libraryModalOpen = false;
     const COVER_IMAGE_RE = /^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/;
     // 心智圖常數與編輯狀態需在讀取存檔（loadState）之前宣告
     const MM_MAX_DEPTH = 6;
@@ -2018,7 +2045,7 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
           return createInitialState();
         }
         if (parsed.lesson.summaries.length !== parsed.paragraphs.length) {
-          return createInitialState(parsed.lesson);
+          return createInitialState(parsed.lesson, parsed.lessonId);
         }
       }
       if (isLegacy) parsed.paragraphs.forEach((p, idx) => {
@@ -2038,6 +2065,7 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
       parsed.mindmap = normalizeMindmap(parsed.mindmap);
       if (!['reference', 'consensus'].includes(parsed.reviewSource)) parsed.reviewSource = null;
       parsed.activeMode = normalizeMode(parsed.activeMode);
+      if (!LESSON_ID_RE.test(parsed.lessonId || '')) parsed.lessonId = newLibId('L');
       return parsed;
     }
 
@@ -2075,7 +2103,8 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
         reference: { cuts, labels },
         guidingQuestion: str(raw.guidingQuestion, DEFAULT_GUIDING_QUESTION),
         theme: str(raw.theme),
-        mindmap: validateMindmapData(raw.mindmap)
+        mindmap: validateMindmapData(raw.mindmap),
+        whiteboardUrl: typeof raw.whiteboardUrl === 'string' && WHITEBOARD_URL_RE.test(raw.whiteboardUrl.trim()) ? raw.whiteboardUrl.trim().slice(0, 2000) : ''
       };
     }
 
@@ -2093,6 +2122,7 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
     function saveState(silent = false) {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        scheduleLibrarySave();
         const now = new Date();
         const hh = String(now.getHours()).padStart(2, '0');
         const mm = String(now.getMinutes()).padStart(2, '0');
@@ -2158,6 +2188,7 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
       document.getElementById('modalBackdrop').classList.remove('open');
       document.querySelector('#modalBackdrop .modal-dialog').classList.remove('wide');
       setupDraft = null;
+      libraryModalOpen = false;
     }
 
     document.getElementById('modalBackdrop').addEventListener('click', closeModal);
@@ -3804,7 +3835,7 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
     }
 
     function executeResetAll() {
-      state = createInitialState(state.lesson);
+      state = createInitialState(state.lesson, state.lessonId);
       saveState();
       render();
       closeModal();
@@ -3827,7 +3858,8 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
         subtitle: l.subtitle,
         coverImage: l.coverImage,
         theme: l.theme,
-        mindmap: l.mindmap
+        mindmap: l.mindmap,
+        whiteboardUrl: l.whiteboardUrl || ''
       };
     }
 
@@ -3840,7 +3872,8 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
         subtitle: d.subtitle.trim(),
         coverImage: d.coverImage,
         theme: d.theme.trim(),
-        mindmap: d.mindmap
+        mindmap: d.mindmap,
+        whiteboardUrl: d.whiteboardUrl.trim()
       });
     }
 
@@ -3926,6 +3959,12 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
         <div class="setup-section">
           <h4>課名</h4>
           <input type="text" class="form-input" maxlength="40" placeholder="例如：名偵探福爾摩斯" value="${escapeHtml(d.title)}" oninput="setupDraft.title = this.value" />
+        </div>
+
+        <div class="setup-section">
+          <h4>電子白板的課文（選填）</h4>
+          <p class="setup-hint">貼上 Teaching Studio 裡這一課教材的網址（打開教材後，複製瀏覽器網址列，結尾是 <code>#m-…</code>）。上課時按頂部的「課文全文」就會打開它。</p>
+          <input type="url" class="form-input" placeholder="https://hsuanyu9503.github.io/Teaching-Studio/#m-…" value="${escapeHtml(d.whiteboardUrl)}" oninput="setupDraft.whiteboardUrl = this.value" />
         </div>
 
         <div class="setup-section">
@@ -4062,6 +4101,7 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
       const d = setupDraft;
       if (!d) return;
       if (!d.title.trim()) { showToast('請輸入課名'); return; }
+      if (d.whiteboardUrl.trim() && !WHITEBOARD_URL_RE.test(d.whiteboardUrl.trim())) { showToast('電子白板網址要以 https:// 開頭'); return; }
       const emptyIdx = d.summaries.findIndex(t => !t.trim());
       if (emptyIdx >= 0) { showToast(`第 ${emptyIdx + 1} 段摘要尚未填寫`); return; }
 
@@ -4069,7 +4109,7 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
       const oldLesson = state.lesson;
       if (lesson.summaries.length !== paraCount()) {
         // 段數改變：舊的切分紀錄已無法對應，重新建立課堂
-        state = createInitialState(lesson);
+        state = createInitialState(lesson, state.lessonId);
         state.activeMode = 'cover';
       } else {
         // 段數相同：只更新設定中有變動的摘要，保留課堂中老師臨時修改過的內容與各組紀錄
@@ -4085,10 +4125,290 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
     }
 
     /* ==========================================================================
+       12. 教材庫（多課管理，存在瀏覽器 IndexedDB）
+       每一課存成一筆：{ id, title, updatedAt, deleted, sig, state }，state 為該課完整課堂資料
+       ========================================================================== */
+    function newLibId(prefix) {
+      return prefix + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    }
+
+    function sigOf(s) {
+      // 只比對內容，不含目前頁面、分頁等介面狀態
+      const { activeMode, activeTabId, reviewSource, mindmap, ...rest } = s;
+      return JSON.stringify(rest);
+    }
+
+    function libDb() {
+      if (!libDbPromise) {
+        libDbPromise = new Promise((resolve, reject) => {
+          if (!window.indexedDB) { reject(new Error('no-idb')); return; }
+          const req = indexedDB.open(LIB_DB_NAME, 1);
+          req.onupgradeneeded = () => {
+            const db = req.result;
+            if (!db.objectStoreNames.contains('lessons')) db.createObjectStore('lessons', { keyPath: 'id' });
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+        libDbPromise.catch(() => {});
+      }
+      return libDbPromise;
+    }
+
+    function idbRequest(req) {
+      return new Promise((resolve, reject) => {
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function libGetAll(store) {
+      const db = await libDb();
+      return idbRequest(db.transaction(store).objectStore(store).getAll());
+    }
+
+    async function libGet(store, id) {
+      const db = await libDb();
+      return idbRequest(db.transaction(store).objectStore(store).get(id));
+    }
+
+    async function libWrite(store, fn) {
+      const db = await libDb();
+      const tx = db.transaction(store, 'readwrite');
+      fn(tx.objectStore(store));
+      return new Promise((resolve, reject) => {
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+        tx.onabort = () => reject(tx.error || new Error('abort'));
+      });
+    }
+
+    const libPut = (store, value) => libWrite(store, os => os.put(value));
+    const libDelete = (store, id) => libWrite(store, os => os.delete(id));
+
+    function scheduleLibrarySave() {
+      clearTimeout(libSaveTimer);
+      libSaveTimer = setTimeout(() => { saveCurrentToLibrary().catch(() => {}); }, 600);
+    }
+
+    // 把目前這一課存進教材庫；內容沒變就不重複寫入
+    async function saveCurrentToLibrary(force = false) {
+      clearTimeout(libSaveTimer);
+      if (!state.lessonId) return;
+      const sig = sigOf(state);
+      if (!force && sig === libLastSig) return;
+      libLastSig = sig;
+      await libPut('lessons', { id: state.lessonId, title: state.lesson.title, updatedAt: Date.now(), deleted: false, sig, state: cloneData(state) });
+    }
+
+    async function ensureLibraryEntry() {
+      try {
+        const entry = await libGet('lessons', state.lessonId);
+        const sig = sigOf(state);
+        if (!entry || entry.deleted || entry.sig !== sig) {
+          await saveCurrentToLibrary(true);
+        } else {
+          libLastSig = sig;
+        }
+      } catch (e) { /* 瀏覽器不支援 IndexedDB 時，教材庫功能停用，其餘照常 */ }
+    }
+
+    function loadStateFromEntry(entry) {
+      const next = entry.state ? migrateState(cloneData(entry.state)) : createInitialState(BLANK_LESSON, entry.id);
+      next.lessonId = entry.id;
+      return next;
+    }
+
+    function switchToState(next, message) {
+      state = next;
+      libLastSig = sigOf(state);
+      saveState(true);
+      render();
+      if (message) showToast(message);
+    }
+
+    async function openLibraryLesson(id) {
+      try {
+        await saveCurrentToLibrary();
+        const entry = await libGet('lessons', id);
+        if (!entry || entry.deleted) { showToast('找不到這一課'); return; }
+        closeModal();
+        switchToState(loadStateFromEntry(entry), `已開啟「${entry.title || '未命名課文'}」`);
+      } catch (e) {
+        showToast('開啟失敗，請再試一次');
+      }
+    }
+
+    async function createLibraryLesson() {
+      try { await saveCurrentToLibrary(); } catch (e) { /* 仍可建立新課 */ }
+      closeModal();
+      switchToState(createInitialState(BLANK_LESSON), '已新增一課，請填寫課文設定');
+      saveCurrentToLibrary(true).catch(() => {});
+      openSetupModal();
+    }
+
+    function confirmDeleteLibraryLesson(id, title) {
+      openModal({
+        title: '刪除這一課',
+        bodyHtml: `<p style="margin:0;">確定要從教材庫刪除「<strong>${escapeHtml(title || '未命名課文')}</strong>」嗎？<br><span style="color:var(--text-secondary); font-size:0.9rem;">這一課的課文設定與課堂紀錄都會刪除，無法復原。需要的話可以先用「匯出/匯入」備份。</span></p>`,
+        footerHtml: `
+          <button class="btn btn-secondary" onclick="openLibraryModal()">取消</button>
+          <button class="btn btn-danger" onclick="executeDeleteLibraryLesson('${id}')">確定刪除</button>
+        `
+      });
+    }
+
+    async function executeDeleteLibraryLesson(id) {
+      try {
+        await libDelete('lessons', id);
+        if (id === state.lessonId) {
+          const others = (await libGetAll('lessons')).filter(e => !e.deleted).sort((a, b) => b.updatedAt - a.updatedAt);
+          switchToState(others.length ? loadStateFromEntry(others[0]) : createInitialState(SAMPLE_LESSON));
+          await saveCurrentToLibrary(true);
+        }
+        showToast('已刪除');
+        openLibraryModal();
+      } catch (e) {
+        showToast('刪除失敗，請再試一次');
+      }
+    }
+
+    /* ---------- 每一課的直接連結與電子白板 ---------- */
+    function lessonLink(id) {
+      return location.href.split('#')[0] + '#lesson=' + id;
+    }
+
+    async function copyLessonLink(id) {
+      const url = lessonLink(id);
+      try {
+        await navigator.clipboard.writeText(url);
+        showToast('已複製這一課的連結，可以貼到電子白板的「網址」備註');
+      } catch (e) {
+        openModal({
+          title: '這一課的連結',
+          bodyHtml: `<p class="setup-hint" style="margin-top:0;">請手動複製下面的網址：</p><input type="text" class="form-input" readonly value="${escapeHtml(url)}" onclick="this.select()" />`,
+          footerHtml: `<button class="btn btn-secondary" onclick="openLibraryModal()">回到教材庫</button>`
+        });
+      }
+    }
+
+    function openWhiteboardLink() {
+      const url = state.lesson.whiteboardUrl;
+      if (!url) {
+        openModal({
+          title: '課文全文',
+          bodyHtml: '<p style="margin:0;">這一課還沒有設定電子白板的課文。<br><span style="color:var(--text-secondary); font-size:0.9rem;">在 Teaching Studio 打開這一課的教材，複製網址，再貼到「課文設定」的「電子白板的課文」欄位。</span></p>',
+          footerHtml: `<button class="btn btn-secondary" onclick="closeModal()">關閉</button><button class="btn btn-primary" onclick="closeModal(); openSetupModal()">打開課文設定</button>`
+        });
+        return;
+      }
+      // 從白板裡打開時（內嵌在白板上），直接回到白板那一層；否則開新分頁
+      const win = window.open(url, inWhiteboardFrame() ? '_top' : '_blank', 'noopener');
+      if (!win && !inWhiteboardFrame()) {
+        openModal({
+          title: '課文全文',
+          bodyHtml: `<p style="margin:0;">瀏覽器擋住了新視窗，請按下面的按鈕打開。</p>`,
+          footerHtml: `<button class="btn btn-secondary" onclick="closeModal()">關閉</button><a class="btn btn-primary" href="${escapeHtml(url)}" target="_blank" rel="noopener" onclick="closeModal()">打開電子白板</a>`
+        });
+      }
+    }
+
+    function inWhiteboardFrame() {
+      try { return window.top !== window.self && !inArtifactHost; } catch (e) { return true; }
+    }
+
+    // 網址結尾是 #lesson=… 時，直接打開那一課（從電子白板的網址備註打開時會用到）
+    async function openLessonFromHash() {
+      const m = /^#lesson=([A-Za-z0-9]+)$/.exec(location.hash);
+      if (!m) return false;
+      try {
+        if (m[1] === state.lessonId) return true;
+        await saveCurrentToLibrary();
+        const entry = await libGet('lessons', m[1]);
+        if (!entry || entry.deleted || !entry.state) {
+          showToast('這台裝置的教材庫裡找不到這一課，請從教材庫選擇');
+          return false;
+        }
+        switchToState(loadStateFromEntry(entry), `已打開「${entry.title || '未命名課文'}」`);
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    window.addEventListener('hashchange', () => {
+      openLessonFromHash().then(ok => { if (ok) closeModal(); });
+    });
+
+    /* ---------- 教材庫視窗 ---------- */
+    function openLibraryModal() {
+      openModal({
+        title: '教材庫',
+        bodyHtml: '<p class="setup-hint">讀取中…</p>',
+        footerHtml: `<button class="btn btn-secondary" onclick="closeModal()">關閉</button>`
+      });
+      document.querySelector('#modalBackdrop .modal-dialog').classList.add('wide');
+      libraryModalOpen = true;
+      renderLibraryBody();
+    }
+
+    async function renderLibraryBody() {
+      if (!libraryModalOpen) return;
+      const body = document.getElementById('modalBody');
+      let lessons = [];
+      try {
+        await saveCurrentToLibrary();
+        lessons = (await libGetAll('lessons')).filter(e => !e.deleted && e.state);
+      } catch (e) {
+        body.innerHTML = '<div class="setup-warn">這個瀏覽器無法使用教材庫（IndexedDB 無法使用，例如無痕模式）。仍可用「匯出/匯入」保存資料。</div>';
+        return;
+      }
+      if (!libraryModalOpen) return;
+      lessons.sort((a, b) => b.updatedAt - a.updatedAt);
+      const fmt = ts => new Date(ts).toLocaleString('zh-TW', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+      const rows = lessons.map(e => {
+        const l = e.state.lesson;
+        const current = e.id === state.lessonId;
+        const wbText = l.whiteboardUrl ? '已連結電子白板' : '未連結電子白板';
+        return `
+          <div class="lib-row ${current ? 'is-current' : ''}">
+            <div class="lib-main">
+              <div class="lib-title">${escapeHtml(l.title || '未命名課文')} ${current ? '<span class="badge badge-gold">上課中</span>' : ''}</div>
+              <div class="lib-meta">${l.summaries.length} 段・${wbText}・更新於 ${fmt(e.updatedAt)}</div>
+            </div>
+            <div class="lib-actions">
+              ${current ? '' : `<button class="btn btn-primary btn-sm" onclick="openLibraryLesson('${e.id}')">開啟</button>`}
+              <button class="btn btn-secondary btn-sm" onclick="copyLessonLink('${e.id}')" title="複製直接打開這一課的網址">複製連結</button>
+              <button class="btn btn-danger btn-sm" onclick="confirmDeleteLibraryLesson('${e.id}', '${escapeHtml((l.title || '').replace(/['\\]/g, ''))}')">刪除</button>
+            </div>
+          </div>`;
+      }).join('');
+      body.innerHTML = `
+        <div class="setup-section">
+          <h4><span style="display:flex; align-items:center; gap:8px;">我的課文 <span class="badge badge-gold">共 ${lessons.length} 課</span></span>
+            <button class="btn btn-primary btn-sm" onclick="createLibraryLesson()">${SVG_ICONS.plus} 新增一課</button>
+          </h4>
+          <p class="setup-hint">每一課會各自保存課文設定與課堂紀錄，切換前會自動儲存目前這一課。教材庫存在這台裝置的瀏覽器裡；換電腦請用「匯出/匯入」。</p>
+          <div class="lib-list">${rows || '<p class="setup-hint">教材庫是空的。</p>'}</div>
+        </div>
+        <div class="setup-section">
+          <h4>搭配電子白板 Teaching Studio</h4>
+          <p class="setup-hint">課文 PDF 放在電子白板裡（可以書寫、投影）。在白板那一頁的「網址」備註貼上這一課的連結（按上方「複製連結」），上課時就能從課文直接打開分段活動；在「課文設定」貼上白板教材的網址，按頂部「課文全文」就能回到課文。</p>
+        </div>
+      `;
+    }
+
+    window.addEventListener('pagehide', () => { saveCurrentToLibrary().catch(() => {}); });
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveCurrentToLibrary().catch(() => {}); });
+
+    /* ==========================================================================
        11. 啟動應用程式
        ========================================================================== */
     render();
     saveState(true);
+    // 打開網頁先顯示教材庫，選好課文再上課
+    // 網址有 #lesson=… 就直接打開那一課，否則先顯示教材庫
+    ensureLibraryEntry().then(openLessonFromHash).then(ok => { if (!ok) openLibraryModal(); });
   </script>
 </body>
 </html>
