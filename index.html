@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>偵探情報分析｜國文意義段互動教學</title>
+  <title>段落結構教學｜國文意義段互動教學</title>
   <!-- Embedded unmodified Iansui font: https://github.com/ButTaiwan/iansui
 ﻿Copyright 2025 The Iansui Project Authors (https://github.com/ButTaiwan/iansui).
 
@@ -167,7 +167,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       overflow-x: hidden;
     }
 
-    /* 極淡的偵探情報網格背景 */
+    /* 極淡的網格背景 */
     body {
       background-image:
         linear-gradient(rgba(185, 196, 212, 0.035) 1px, transparent 1px),
@@ -1608,40 +1608,53 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
 }
 
       .revealed-text, .para-mini-summary, .review-para-text, .compare-header-slot .p-short { white-space: pre-line; }
-  /* 05 心智圖：中心為課名與主旨，意義段由右上方順時針展開，段落摘要為葉節點 */
+  /* 05 心智圖：中心為根節點（課名與主旨），第一層由右上方順時針展開，可任意階層 */
 .mm-board { background:rgba(18,29,47,0.6); border:1px solid var(--border-subtle); border-radius:var(--radius-lg); padding:28px 22px; overflow-x:auto; }
-.mm-canvas { position:relative; display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:center; gap:0 64px; min-width:960px; }
+.mm-board.is-editing { border:2px dashed var(--accent-gold-border); }
+.mm-canvas { position:relative; display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:center; gap:0 64px; min-width:960px; width:max-content; margin:0 auto; }
 .mm-links { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; overflow:visible; }
 .mm-side { display:flex; flex-direction:column; gap:22px; justify-content:center; }
-.mm-side.left { flex-direction:column-reverse; }
-.mm-branch { display:flex; align-items:center; gap:44px; }
-.mm-side.left .mm-branch { flex-direction:row-reverse; }
-.mm-center { position:relative; z-index:1; max-width:320px; padding:22px 28px; text-align:center; border-radius:20px; border:2px solid var(--accent-gold); background:linear-gradient(135deg, rgba(212,163,89,0.28), rgba(18,29,47,0.96)); box-shadow:0 0 28px rgba(212,163,89,0.2); }
-.mm-center h2 { margin:0; font-size:clamp(26px,2.6vw,40px); line-height:1.2; letter-spacing:.06em; text-wrap:balance; }
+.mm-side.left { flex-direction:column-reverse; align-items:flex-end; }
+.mm-sub { display:flex; align-items:center; gap:40px; }
+.mm-side.left .mm-sub { flex-direction:row-reverse; }
+.mm-children { display:flex; flex-direction:column; gap:10px; min-width:0; }
+.mm-side.left .mm-children { align-items:flex-end; }
+.mm-center { position:relative; z-index:1; max-width:320px; padding:22px 28px; text-align:center; border-radius:20px; border:2px solid var(--accent-gold); background:linear-gradient(135deg, rgba(212,163,89,0.28), rgba(18,29,47,0.96)); box-shadow:0 0 28px rgba(212,163,89,0.2); display:flex; flex-direction:column; align-items:center; }
+.mm-center h2 { margin:0; font-size:clamp(26px,2.6vw,40px); line-height:1.2; letter-spacing:.06em; text-wrap:balance; white-space:pre-line; }
 .mm-theme { margin-top:12px; display:flex; flex-direction:column; gap:4px; font-size:1.02rem; font-weight:600; color:var(--text-primary); line-height:1.5; width:100%; text-align:center; }
 .mm-theme .tag { align-self:center; font-size:.75rem; font-weight:800; padding:2px 10px; border-radius:999px; background:var(--accent-gold); color:#0c1421; letter-spacing:.1em; }
-.mm-theme.is-hidden { margin-top:12px; padding:8px 12px; border:1px dashed var(--accent-gold-border); border-radius:10px; color:var(--text-secondary); font-size:.9rem; }
-.mm-seg { position:relative; z-index:1; flex-shrink:0; width:200px; padding:12px 14px; border-radius:14px; border:2px solid var(--seg-bd); background:linear-gradient(var(--seg-bg), var(--seg-bg)), var(--bg-panel); text-align:left; display:flex; flex-direction:column; gap:6px; box-shadow:var(--shadow-sm); }
-.mm-seg:hover { filter:brightness(1.08); }
-.mm-seg:focus-visible, .mm-theme:focus-visible { outline:3px solid var(--accent-gold); outline-offset:3px; }
+.mm-theme.is-hidden { padding:8px 12px; border:1px dashed var(--accent-gold-border); border-radius:10px; color:var(--text-secondary); font-size:.9rem; }
+.mm-node { position:relative; z-index:1; flex-shrink:0; max-width:270px; padding:7px 12px; border-radius:10px; border:1px solid var(--seg-bd, var(--accent-gold-border)); background:rgba(12,20,33,0.88); color:var(--text-primary); text-align:left; display:flex; flex-direction:column; gap:6px; font-size:.96rem; font-weight:600; line-height:1.4; }
+.mm-node.d1 { width:210px; max-width:none; padding:12px 14px; border-radius:14px; border-width:2px; background:linear-gradient(var(--seg-bg), var(--seg-bg)), var(--bg-panel); box-shadow:var(--shadow-sm); font-size:1.15rem; font-weight:800; line-height:1.3; }
+.mm-node.d3 { max-width:240px; padding:5px 10px; font-size:.88rem; font-weight:500; }
+.mm-node:hover { filter:brightness(1.1); }
+.mm-node:focus-visible, .mm-theme:focus-visible, .mm-center:focus-visible { outline:3px solid var(--accent-gold); outline-offset:3px; }
+.mm-node.is-selected, .mm-center.is-selected { outline:3px solid #f4efe6; outline-offset:3px; }
+.mm-node.is-hidden { border-style:dashed; background:var(--bg-panel); color:var(--text-muted); }
+.mm-node.d1.is-hidden .mm-text { font-size:1.4rem; }
+.mm-text { white-space:pre-line; overflow-wrap:anywhere; }
+.mm-text .n { font-family:var(--font-mono); font-size:.78rem; font-weight:800; color:var(--accent-gold); margin-right:6px; }
+.mm-empty { color:var(--text-muted); font-weight:500; font-style:italic; }
 .mm-seg-top { display:flex; justify-content:space-between; align-items:center; gap:6px; }
 .mm-order { font-size:.78rem; font-weight:700; color:var(--text-secondary); }
-.mm-seg-title { font-size:1.15rem; font-weight:800; line-height:1.3; color:var(--text-primary); }
-.mm-seg.is-hidden { border-style:dashed; background:var(--bg-panel); }
-.mm-seg.is-hidden .mm-seg-title { color:var(--text-muted); font-size:1.4rem; }
-.mm-leaves { display:flex; flex-direction:column; gap:8px; min-width:0; }
-.mm-leaf { position:relative; z-index:1; max-width:270px; padding:7px 12px; border-radius:10px; border:1px solid var(--seg-bd); background:rgba(12,20,33,0.85); font-size:.96rem; font-weight:600; line-height:1.4; white-space:pre-line; }
-.mm-leaf .n { font-family:var(--font-mono); font-size:.78rem; font-weight:800; color:var(--accent-gold); margin-right:6px; }
+.mm-input { display:block; width:210px; min-height:2.4em; resize:none; overflow:hidden; background:var(--bg-base); color:var(--text-primary); border:2px solid var(--accent-gold); border-radius:8px; padding:6px 8px; font:inherit; font-size:1rem; line-height:1.4; outline:none; }
+.mm-center .mm-input { width:260px; text-align:center; font-size:1.3rem; font-weight:800; }
+.mm-node.is-editing { padding:4px; background:transparent; border-color:transparent; }
+.mm-toolbar { display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
+.mm-toolbar .btn[disabled] { opacity:.4; pointer-events:none; }
+.mm-help { font-size:.82rem; color:var(--text-secondary); }
 @media (max-width:900px) {
-  .mm-canvas { grid-template-columns:minmax(0,1fr); min-width:0; gap:18px; }
+  .mm-canvas { grid-template-columns:minmax(0,1fr); min-width:0; width:auto; gap:18px; }
   .mm-links { display:none; }
   .mm-center { order:-1; justify-self:center; }
-  .mm-side, .mm-side.left { flex-direction:column; gap:14px; }
+  .mm-side, .mm-side.left { flex-direction:column; align-items:stretch; gap:14px; }
   .mm-side.right { order:1; }
   .mm-side.left { order:2; }
-  .mm-branch, .mm-side.left .mm-branch { flex-direction:column; align-items:stretch; gap:8px; padding-left:12px; border-left:3px solid var(--seg-bd); }
-  .mm-seg { width:auto; }
-  .mm-leaf { max-width:none; }
+  .mm-sub, .mm-side.left .mm-sub { flex-direction:column; align-items:stretch; gap:8px; }
+  .mm-side > .mm-sub { padding-left:12px; border-left:3px solid var(--seg-bd); }
+  .mm-children, .mm-side.left .mm-children { align-items:stretch; padding-left:14px; }
+  .mm-node, .mm-node.d1, .mm-node.d3 { width:auto; max-width:none; }
+  .mm-input { width:100%; }
 }
 
   </style>
@@ -1653,28 +1666,26 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
     <div class="brand">
       <div class="brand-icon" aria-hidden="true">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="11" cy="11" r="7"></circle>
-          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-          <path d="M11 8v6"></path>
-          <path d="M8 11h6"></path>
+          <path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"></path>
+          <path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"></path>
         </svg>
       </div>
       <div class="brand-text">
-        <h1>偵探情報分析</h1>
-        <p id="brandSubtitle">國文意義段案件檔案</p>
+        <h1>段落結構教學</h1>
+        <p id="brandSubtitle">國文自然段・意義段</p>
       </div>
     </div>
 
     <nav class="mode-nav" aria-label="教學模式切換">
       <button class="mode-btn" data-mode="cover" onclick="switchMode('cover')"><span class="num">00</span>課文封面</button>
       <button class="mode-btn" data-mode="reveal" onclick="switchMode('reveal')">
-        <span class="num">01</span>情報揭露
+        <span class="num">01</span>段落摘要
       </button>
       <button class="mode-btn" data-mode="regroup" onclick="switchMode('regroup')">
-        <span class="num">02</span>情報重組
+        <span class="num">02</span>意義段切分
       </button>
       <button class="mode-btn" data-mode="compare" onclick="switchMode('compare')">
-        <span class="num">03</span>情報比對
+        <span class="num">03</span>分組比較
       </button>
       <button class="mode-btn" data-mode="review" onclick="switchMode('review')">
         <span class="num">04</span>文章審視
@@ -1771,6 +1782,7 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
        - subtitle：作者／出處（00 課文封面，選填）
        - coverImage：封面圖片（data URL，選填）
        - theme：全文主旨（05 心智圖中心，選填）
+       - mindmap：自訂心智圖 { mode: 'auto' | 'custom', root }，null 表示依意義段自動產生
        -------------------------------------------------------------------------- */
     const LESSON_FILE_TYPE = 'detective-intel-lesson';
     const MIN_PARAS = 2;
@@ -1792,7 +1804,8 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
       guidingQuestion: DEFAULT_GUIDING_QUESTION,
       subtitle: '',
       coverImage: '',
-      theme: '介紹福爾摩斯的誕生、推理才能與影響，展現這位名偵探歷久不衰的魅力。'
+      theme: '介紹福爾摩斯的誕生、推理才能與影響，展現這位名偵探歷久不衰的魅力。',
+      mindmap: null
     };
 
     const BLANK_LESSON = {
@@ -1802,7 +1815,8 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
       guidingQuestion: DEFAULT_GUIDING_QUESTION,
       subtitle: '',
       coverImage: '',
-      theme: ''
+      theme: '',
+      mindmap: null
     };
 
     function cloneData(value) {
@@ -1874,6 +1888,12 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
        ========================================================================== */
     const MODES = ['cover', 'reveal', 'regroup', 'compare', 'review', 'mindmap'];
     const COVER_IMAGE_RE = /^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/;
+    // 心智圖常數與編輯狀態需在讀取存檔（loadState）之前宣告
+    const MM_MAX_DEPTH = 6;
+    const MM_MAX_NODES = 300;
+    let mmIdSeq = 0;
+    const mmUi = { edit: false, selected: null, editing: null, isNew: false, prevSelected: null };
+    const mmUndo = [];
 
     function renderCoverMode() {
       const l = state.lesson;
@@ -1975,7 +1995,7 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
       const v = value && typeof value === 'object' && !Array.isArray(value) ? value : {};
       const hidden = {};
       if (v.hidden && typeof v.hidden === 'object' && !Array.isArray(v.hidden)) {
-        Object.entries(v.hidden).forEach(([k, x]) => { if (/^\d+-\d+$/.test(k) && typeof x === 'boolean') hidden[k] = x; });
+        Object.entries(v.hidden).forEach(([k, x]) => { if (/^[\w-]{1,40}$/.test(k) && typeof x === 'boolean') hidden[k] = x; });
       }
       return { hidden, leaves: v.leaves !== false, themeHidden: v.themeHidden === true };
     }
@@ -2054,7 +2074,8 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
         summaries,
         reference: { cuts, labels },
         guidingQuestion: str(raw.guidingQuestion, DEFAULT_GUIDING_QUESTION),
-        theme: str(raw.theme)
+        theme: str(raw.theme),
+        mindmap: validateMindmapData(raw.mindmap)
       };
     }
 
@@ -2152,9 +2173,10 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
 
     function render() {
       state.activeMode = normalizeMode(state.activeMode);
+      if (state.activeMode !== 'mindmap') { mmUi.edit = false; mmUi.editing = null; }
       const lessonTitle = state.lesson.title.trim();
-      document.title = lessonTitle ? `偵探情報分析｜〈${lessonTitle}〉互動教學` : '偵探情報分析｜國文意義段互動教學';
-      document.getElementById('brandSubtitle').textContent = lessonTitle ? `〈${lessonTitle}〉案件檔案` : '國文意義段案件檔案';
+      document.title = lessonTitle ? `〈${lessonTitle}〉｜段落結構教學` : '段落結構教學｜國文意義段互動教學';
+      document.getElementById('brandSubtitle').textContent = lessonTitle ? `〈${lessonTitle}〉` : '國文自然段・意義段';
       document.body.classList.toggle('case-active', state.activeMode === 'cover');
       // 更新頂部導覽列 active 狀態
       document.querySelectorAll('.mode-btn').forEach(btn => {
@@ -2179,7 +2201,7 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
     }
 
     /* ==========================================================================
-       5. 模式 01：情報揭露
+       5. 模式 01：段落摘要
        ========================================================================== */
     function renderRevealMode() {
       const revealedCount = state.paragraphs.filter(p => p.revealed).length;
@@ -2191,22 +2213,21 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
           ? `<div class="revealed-text">${escapeHtml(p.summary)}</div>`
           : `<div class="sealed-stamp">
                <div class="lock-circle">${SVG_ICONS.lock}</div>
-               <div class="hint-title">機密情報封存中</div>
-               <div class="hint-sub">點擊卡片揭露自然段摘要</div>
+               <div class="hint-title">摘要尚未顯示</div>
+               <div class="hint-sub">點擊卡片顯示這一段的摘要</div>
              </div>`;
 
         return `
           <article class="intel-card ${p.revealed ? 'revealed' : 'sealed'}">
             <div class="intel-card-header">
               <div class="intel-num">自然段 ${numStr}</div>
-              <div class="intel-code">FILE #${numStr}</div>
             </div>
             <div class="intel-card-body" onclick="toggleReveal(${p.id})" role="button" tabindex="0">
               ${bodyContent}
             </div>
             <div class="intel-card-footer">
               <button class="card-action-btn" onclick="toggleReveal(${p.id})">
-                ${p.revealed ? `${SVG_ICONS.eyeOff} 隱藏` : `${SVG_ICONS.eye} 揭露`}
+                ${p.revealed ? `${SVG_ICONS.eyeOff} 隱藏` : `${SVG_ICONS.eye} 顯示`}
               </button>
               <button class="card-action-btn" onclick="openEditSummaryModal(${p.id})">
                 ${SVG_ICONS.edit} 編輯摘要
@@ -2219,11 +2240,11 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
       return `
         <section class="control-bar">
           <div class="control-group">
-            <span class="badge badge-gold">已揭露：${revealedCount} / ${paraCount()} 段</span>
-            <span style="font-size:0.88rem; color:var(--text-secondary);">點擊情報卡即可揭露或隱藏各自然段摘要</span>
+            <span class="badge badge-gold">已顯示：${revealedCount} / ${paraCount()} 段</span>
+            <span style="font-size:0.88rem; color:var(--text-secondary);">點擊卡片即可顯示或隱藏各自然段摘要</span>
           </div>
           <div class="control-group">
-            <button class="btn btn-primary" onclick="revealAll()">${SVG_ICONS.eye} 全部揭露</button>
+            <button class="btn btn-primary" onclick="revealAll()">${SVG_ICONS.eye} 全部顯示</button>
             <button class="btn btn-secondary" onclick="hideAll()">${SVG_ICONS.eyeOff} 全部隱藏</button>
             <button class="btn btn-secondary" onclick="confirmRestoreAllSummaries()">${SVG_ICONS.rotateCcw} 恢復全部預設摘要</button>
           </div>
@@ -2244,14 +2265,14 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
       state.paragraphs.forEach(p => { p.revealed = true; });
       saveState();
       render();
-      showToast(`已揭露全部 ${paraCount()} 個自然段情報`);
+      showToast(`已顯示全部 ${paraCount()} 段摘要`);
     }
 
     function hideAll() {
       state.paragraphs.forEach(p => { p.revealed = false; });
       saveState();
       render();
-      showToast('已隱藏全部自然段情報');
+      showToast('已隱藏全部摘要');
     }
 
     function openEditSummaryModal(id) {
@@ -2320,7 +2341,7 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
     }
 
     /* ==========================================================================
-       6. 模式 02：情報重組（小組與全班共識）
+       6. 模式 02：意義段切分（小組與全班共識）
        ========================================================================== */
     function getActiveTarget() {
       if (state.activeTabId === 'consensus') {
@@ -2673,7 +2694,7 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
     }
 
     /* ==========================================================================
-       7. 模式 03：情報比對
+       7. 模式 03：分組比較
        ========================================================================== */
     function renderCompareMode() {
       const confirmedGroups = state.groups.filter(g => g.confirmed);
@@ -2736,7 +2757,7 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
       const confirmedRowsHtml = confirmedGroups.length > 0
         ? confirmedGroups.map(g => buildCompareRow(g.name, g, g.id, false)).join('')
         : `<div style="padding:28px; text-align:center; color:var(--text-secondary); background:rgba(12,20,33,0.45); border-radius:10px; border:1px dashed var(--border-strong);">
-             目前尚無已確認的小組結果。請先至「02 情報重組」完成並點擊「確認本組結果」。
+             目前尚無已確認的小組結果。請先至「02 意義段切分」完成並點擊「確認本組結果」。
            </div>`;
 
       // N-1 個切分點統計視覺列
@@ -2861,7 +2882,7 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
           <section class="control-bar" style="padding:10px 16px;">${sourceSwitchHtml}</section>
           <section class="review-empty">
             <h2>尚無可審視的文章架構</h2>
-            <p>請先在「02 情報重組」的「全班共識」完成意義段切分與命名，或在「課文設定」中填寫教師參考的意義段劃分。</p>
+            <p>請先在「02 意義段切分」的「全班共識」完成意義段切分與命名，或在「課文設定」中填寫教師參考的意義段劃分。</p>
             <div class="control-group" style="justify-content:center;">
               <button class="btn btn-primary" onclick="jumpToRegroupTab('consensus')">前往全班共識</button>
               <button class="btn btn-secondary" onclick="openSetupModal()">開啟課文設定</button>
@@ -2971,77 +2992,429 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
     }
 
     /* ==========================================================================
-       05 心智圖（中心：課名與主旨；分支：意義段；葉節點：自然段摘要）
+       05 心智圖
+       - 自動：依意義段架構（教師參考或全班共識）產生，第一層為意義段、第二層為自然段摘要
+       - 自訂：像一般心智圖 App，直接新增／編輯／刪除／移動節點，階層不限
+       自訂內容存在 state.lesson.mindmap = { mode: 'auto' | 'custom', root: {id, text, children} }
        ========================================================================== */
+
+    function mmNewId() {
+      mmIdSeq += 1;
+      return 'n' + Date.now().toString(36) + mmIdSeq.toString(36);
+    }
+
+    function validateMindmapData(raw) {
+      if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+      const seen = new Set();
+      let count = 0;
+      const walk = (node, depth) => {
+        if (!node || typeof node !== 'object' || Array.isArray(node) || count >= MM_MAX_NODES) return null;
+        count += 1;
+        const id = typeof node.id === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(node.id) && !seen.has(node.id) ? node.id : mmNewId();
+        seen.add(id);
+        const text = typeof node.text === 'string' ? node.text.slice(0, 300) : '';
+        const children = depth < MM_MAX_DEPTH && Array.isArray(node.children)
+          ? node.children.map(c => walk(c, depth + 1)).filter(Boolean)
+          : [];
+        return { id, text, children };
+      };
+      const root = walk(raw.root, 0);
+      if (!root) return null;
+      root.id = 'root';
+      return { mode: raw.mode === 'custom' ? 'custom' : 'auto', root };
+    }
+
+    function mmFind(node, id, parent = null) {
+      if (node.id === id) return { node, parent };
+      for (const child of node.children) {
+        const found = mmFind(child, id, node);
+        if (found) return found;
+      }
+      return null;
+    }
+
+    function mmDepthOf(node, id, depth = 0) {
+      if (node.id === id) return depth;
+      for (const child of node.children) {
+        const d = mmDepthOf(child, id, depth + 1);
+        if (d >= 0) return d;
+      }
+      return -1;
+    }
+
+    function mmCount(node) {
+      return 1 + node.children.reduce((sum, c) => sum + mmCount(c), 0);
+    }
+
+    function buildAutoMindmapTree() {
+      return {
+        id: 'root',
+        text: state.lesson.title.trim() || '未命名課文',
+        children: getReviewStructure().map(seg => {
+          const leaves = [];
+          for (let p = seg.start; p <= seg.end; p++) {
+            leaves.push({ id: 'p' + p, text: state.paragraphs[p - 1].summary, num: p, children: [] });
+          }
+          return { id: 's' + seg.key, text: seg.title, order: seg.order, tag: formatRangeText(seg.start, seg.end), children: leaves };
+        })
+      };
+    }
+
+    // 轉成可編輯的純資料（只保留文字與階層）
+    function mmPlainCopy(node, isRoot = true) {
+      return { id: isRoot ? 'root' : mmNewId(), text: node.text, children: node.children.map(c => mmPlainCopy(c, false)) };
+    }
+
+    function isCustomMindmap() {
+      return !!(state.lesson.mindmap && state.lesson.mindmap.mode === 'custom');
+    }
+
+    function getMindmapRoot() {
+      return isCustomMindmap() ? state.lesson.mindmap.root : buildAutoMindmapTree();
+    }
+
+    function setMindmapMode(mode) {
+      if (mode === 'custom') {
+        if (!state.lesson.mindmap) {
+          state.lesson.mindmap = { mode: 'custom', root: mmPlainCopy(buildAutoMindmapTree()) };
+          showToast('已依目前的意義段架構建立自訂心智圖，可按「編輯」修改');
+        } else {
+          state.lesson.mindmap.mode = 'custom';
+        }
+      } else {
+        mmUi.edit = false;
+        mmUi.editing = null;
+        if (state.lesson.mindmap) state.lesson.mindmap.mode = 'auto';
+      }
+      saveState();
+      render();
+    }
+
+    function mmEnterEdit() {
+      if (!isCustomMindmap()) setMindmapMode('custom');
+      mmUi.edit = true;
+      mmUi.selected = 'root';
+      mmUi.editing = null;
+      render();
+    }
+
+    function mmExitEdit() {
+      mmFlushEdit();
+      mmUi.edit = false;
+      mmUi.selected = null;
+      mmUi.editing = null;
+      render();
+    }
+
+    /* ---------- 節點編輯操作 ---------- */
+    function mmCommit(mutator) {
+      const mm = state.lesson.mindmap;
+      mmUndo.push(JSON.stringify(mm.root));
+      if (mmUndo.length > 60) mmUndo.shift();
+      mutator(mm.root);
+      saveState();
+      render();
+    }
+
+    function mmUndoLast(silent = false) {
+      if (!isCustomMindmap() || !mmUndo.length) {
+        if (!silent) showToast('沒有可以復原的步驟');
+        return;
+      }
+      state.lesson.mindmap.root = JSON.parse(mmUndo.pop());
+      mmUi.editing = null;
+      if (!mmFind(state.lesson.mindmap.root, mmUi.selected)) mmUi.selected = 'root';
+      saveState();
+      render();
+    }
+
+    function mmSelect(id) {
+      if (mmUi.editing && mmUi.editing !== id) mmFlushEdit();
+      mmUi.selected = id;
+      render();
+    }
+
+    function mmCanAdd(depthOfNewNode) {
+      const root = state.lesson.mindmap.root;
+      if (depthOfNewNode > MM_MAX_DEPTH) { showToast(`最多 ${MM_MAX_DEPTH} 層`); return false; }
+      if (mmCount(root) >= MM_MAX_NODES) { showToast(`最多 ${MM_MAX_NODES} 個節點`); return false; }
+      return true;
+    }
+
+    function mmAddChild() {
+      mmFlushEdit();
+      const root = state.lesson.mindmap.root;
+      const sel = mmUi.selected || 'root';
+      const found = mmFind(root, sel);
+      if (!found || !mmCanAdd(mmDepthOf(root, sel) + 1)) return;
+      const node = { id: mmNewId(), text: '', children: [] };
+      mmUi.prevSelected = sel;
+      mmUi.selected = node.id;
+      mmUi.editing = node.id;
+      mmUi.isNew = true;
+      mmCommit(r => mmFind(r, sel).node.children.push(node));
+    }
+
+    function mmAddSibling() {
+      mmFlushEdit();
+      const sel = mmUi.selected;
+      if (!sel || sel === 'root') { mmAddChild(); return; }
+      const root = state.lesson.mindmap.root;
+      if (!mmCanAdd(mmDepthOf(root, sel))) return;
+      const node = { id: mmNewId(), text: '', children: [] };
+      mmUi.prevSelected = sel;
+      mmUi.selected = node.id;
+      mmUi.editing = node.id;
+      mmUi.isNew = true;
+      mmCommit(r => {
+        const { parent } = mmFind(r, sel);
+        parent.children.splice(parent.children.findIndex(c => c.id === sel) + 1, 0, node);
+      });
+    }
+
+    function mmDelete() {
+      mmFlushEdit();
+      const sel = mmUi.selected;
+      if (!sel || sel === 'root') { showToast('中心主題不能刪除'); return; }
+      const { parent } = mmFind(state.lesson.mindmap.root, sel);
+      const idx = parent.children.findIndex(c => c.id === sel);
+      const next = parent.children[idx + 1] || parent.children[idx - 1] || parent;
+      mmUi.selected = next.id;
+      mmCommit(r => {
+        const p = mmFind(r, sel).parent;
+        p.children = p.children.filter(c => c.id !== sel);
+      });
+    }
+
+    function mmMove(dir) {
+      mmFlushEdit();
+      const sel = mmUi.selected;
+      if (!sel || sel === 'root') return;
+      const { parent } = mmFind(state.lesson.mindmap.root, sel);
+      const idx = parent.children.findIndex(c => c.id === sel);
+      const to = idx + dir;
+      if (to < 0 || to >= parent.children.length) return;
+      mmCommit(r => {
+        const p = mmFind(r, sel).parent;
+        const [item] = p.children.splice(idx, 1);
+        p.children.splice(to, 0, item);
+      });
+    }
+
+    function mmStartEdit(id) {
+      if (!mmUi.edit) return;
+      mmUi.selected = id;
+      mmUi.editing = id;
+      mmUi.isNew = false;
+      render();
+    }
+
+    function mmFinishEdit(save) {
+      const id = mmUi.editing;
+      if (!id) return;
+      const input = document.getElementById('mmInput');
+      const value = input ? input.value.replace(/\s+$/g, '').replace(/^\s+/g, '') : '';
+      const wasNew = mmUi.isNew;
+      mmUi.editing = null;
+      mmUi.isNew = false;
+      const found = mmFind(state.lesson.mindmap.root, id);
+      if (!found) { render(); return; }
+      if (save && value) {
+        if (value !== found.node.text) {
+          // 新節點的加入與第一次輸入合併為同一個復原步驟
+          if (wasNew) {
+            found.node.text = value;
+            saveState();
+            render();
+          } else {
+            mmCommit(r => { mmFind(r, id).node.text = value; });
+          }
+        } else {
+          render();
+        }
+      } else if (wasNew) {
+        mmUi.selected = mmUi.prevSelected || 'root';
+        mmUndoLast(true);
+      } else {
+        render();
+      }
+    }
+
+    function mmFlushEdit() {
+      if (mmUi.editing) mmFinishEdit(true);
+    }
+
+    function mmInputKey(event) {
+      if (event.isComposing || event.keyCode === 229) return; // 中文輸入法選字中
+      if (event.key === 'Enter' && !event.shiftKey) {
+        event.preventDefault();
+        mmFinishEdit(true);
+      } else if (event.key === 'Escape') {
+        event.preventDefault();
+        mmFinishEdit(false);
+      } else if (event.key === 'Tab') {
+        event.preventDefault();
+        mmFinishEdit(true);
+        mmAddChild();
+      }
+    }
+
+    function mmRegenerate() {
+      mmFlushEdit();
+      const fresh = mmPlainCopy(buildAutoMindmapTree());
+      mmUi.selected = 'root';
+      mmCommit(r => { r.text = fresh.text; r.children = fresh.children; });
+      showToast('已依意義段重新產生（可按「復原」還原）');
+    }
+
+    function mmClear() {
+      mmFlushEdit();
+      mmUi.selected = 'root';
+      mmCommit(r => { r.children = []; });
+      showToast('已清空分支（可按「復原」還原）');
+    }
+
+    document.addEventListener('keydown', event => {
+      if (state.activeMode !== 'mindmap' || !mmUi.edit || mmUi.editing) return;
+      if (document.getElementById('modalBackdrop').classList.contains('open')) return;
+      const t = event.target;
+      if (t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return;
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'z') { event.preventDefault(); mmUndoLast(); return; }
+      if (!mmUi.selected) return;
+      if (event.key === 'Tab') { event.preventDefault(); mmAddChild(); }
+      else if (event.key === 'Enter') { event.preventDefault(); mmAddSibling(); }
+      else if (event.key === 'F2') { event.preventDefault(); mmStartEdit(mmUi.selected); }
+      else if (event.key === 'Delete' || event.key === 'Backspace') { event.preventDefault(); mmDelete(); }
+      else if (event.altKey && event.key === 'ArrowUp') { event.preventDefault(); mmMove(-1); }
+      else if (event.altKey && event.key === 'ArrowDown') { event.preventDefault(); mmMove(1); }
+    });
+
+    /* ---------- 繪製 ---------- */
+    function mmNodeHtml(node, depth) {
+      const editing = mmUi.edit && mmUi.editing === node.id;
+      const hidden = !mmUi.edit && state.mindmap.hidden[node.id] === true;
+      const cls = `mm-node d${Math.min(depth, 3)}${hidden ? ' is-hidden' : ''}${mmUi.edit && mmUi.selected === node.id ? ' is-selected' : ''}`;
+      if (editing) {
+        return `<div class="${cls} is-editing" data-id="${node.id}"><textarea class="mm-input" id="mmInput" rows="1" maxlength="300" placeholder="輸入內容" onkeydown="mmInputKey(event)" onblur="mmFinishEdit(true)" oninput="mmAutosize(this)">${escapeHtml(node.text)}</textarea></div>`;
+      }
+      const meta = node.order || node.tag
+        ? `<span class="mm-seg-top">${node.order ? `<span class="mm-order">${node.order}</span>` : ''}${node.tag ? `<span class="segment-range-tag">${node.tag}</span>` : ''}</span>`
+        : '';
+      const text = hidden ? '？' : (node.text.trim() ? escapeHtml(node.text) : '<span class="mm-empty">（空白）</span>');
+      const num = node.num && !hidden ? `<span class="n">${node.num}</span>` : '';
+      const handlers = mmUi.edit
+        ? `onclick="mmSelect('${node.id}')" ondblclick="mmStartEdit('${node.id}')"`
+        : `onclick="toggleMindmapNode('${node.id}')" title="${hidden ? '點擊揭曉' : '點擊隱藏'}"`;
+      return `<button class="${cls}" data-id="${node.id}" ${handlers}>${meta}<span class="mm-text">${num}${text}</span></button>`;
+    }
+
+    function mmSubtreeHtml(node, depth, colorIdx) {
+      const hidden = !mmUi.edit && state.mindmap.hidden[node.id] === true;
+      const showKids = node.children.length > 0 && !hidden && (mmUi.edit || state.mindmap.leaves || depth + 1 < 2);
+      const style = depth === 1 ? ` style="${segColorStyle(colorIdx)}"` : '';
+      return `<div class="mm-sub"${style}>${mmNodeHtml(node, depth)}${showKids ? `<div class="mm-children">${node.children.map(c => mmSubtreeHtml(c, depth + 1)).join('')}</div>` : ''}</div>`;
+    }
+
     function renderMindmapMode() {
-      const segments = getReviewStructure();
+      const custom = isCustomMindmap();
+      if (!custom) { mmUi.edit = false; mmUi.editing = null; }
+      const root = getMindmapRoot();
       const { source } = getReviewSource();
       const mm = state.mindmap;
       const theme = state.lesson.theme.trim();
-      const sourceSwitchHtml = `
+
+      const versionHtml = `
+        <div class="control-group">
+          <span style="font-size:0.86rem; color:var(--text-secondary);">心智圖</span>
+          <button class="btn btn-sm ${custom ? 'btn-secondary' : 'btn-primary'}" onclick="setMindmapMode('auto')">依意義段自動產生</button>
+          <button class="btn btn-sm ${custom ? 'btn-primary' : 'btn-secondary'}" onclick="setMindmapMode('custom')">自訂</button>
+        </div>`;
+      const sourceHtml = custom ? '' : `
         <div class="control-group">
           <span style="font-size:0.86rem; color:var(--text-secondary);">架構來源</span>
           ${hasReference() ? `<button class="btn btn-sm ${source === 'reference' ? 'btn-primary' : 'btn-secondary'}" onclick="setReviewSource('reference')">教師參考</button>` : ''}
           <button class="btn btn-sm ${source === 'consensus' ? 'btn-primary' : 'btn-secondary'}" onclick="setReviewSource('consensus')">全班共識</button>
         </div>`;
-      if (segments.length === 0) {
+
+      if (!custom && root.children.length === 0) {
         return `
-          <section class="control-bar" style="padding:10px 16px;">${sourceSwitchHtml}</section>
+          <section class="control-bar" style="padding:10px 16px;">${versionHtml}${sourceHtml}</section>
           <section class="review-empty">
-            <h2>尚無可繪製的心智圖</h2>
-            <p>請先在「02 情報重組」的「全班共識」完成意義段切分與命名，或在「課文設定」中填寫教師參考的意義段劃分。</p>
+            <h2>尚無意義段架構可產生心智圖</h2>
+            <p>請先在「02 意義段切分」的「全班共識」完成切分與命名，或在「課文設定」中填寫教師參考的意義段；也可以直接改用自訂心智圖，自己設定階層與內容。</p>
             <div class="control-group" style="justify-content:center;">
-              <button class="btn btn-primary" onclick="jumpToRegroupTab('consensus')">前往全班共識</button>
-              <button class="btn btn-secondary" onclick="openSetupModal()">開啟課文設定</button>
+              <button class="btn btn-primary" onclick="mmEnterEdit()">${SVG_ICONS.edit} 建立自訂心智圖</button>
+              <button class="btn btn-secondary" onclick="jumpToRegroupTab('consensus')">前往全班共識</button>
             </div>
           </section>`;
       }
 
-      const branchHtml = (seg, idx) => {
-        const hidden = mm.hidden[seg.key] === true;
-        let leaves = '';
-        if (!hidden && mm.leaves) {
-          for (let p = seg.start; p <= seg.end; p++) {
-            leaves += `<div class="mm-leaf"><span class="n">${p}</span>${escapeHtml(state.paragraphs[p - 1].summary)}</div>`;
-          }
-        }
-        return `
-          <div class="mm-branch" style="${segColorStyle(idx)}">
-            <button class="mm-seg ${hidden ? 'is-hidden' : ''}" onclick="toggleMindmapBranch('${seg.key}')" title="${hidden ? '點擊揭曉' : '點擊隱藏'}">
-              <span class="mm-seg-top"><span class="mm-order">${seg.order}</span><span class="segment-range-tag">${formatRangeText(seg.start, seg.end)}</span></span>
-              <span class="mm-seg-title">${hidden ? '？' : escapeHtml(seg.title)}</span>
-            </button>
-            ${leaves ? `<div class="mm-leaves">${leaves}</div>` : ''}
-          </div>`;
-      };
-      const half = Math.ceil(segments.length / 2);
-      const rightHtml = segments.slice(0, half).map((seg, i) => branchHtml(seg, i)).join('');
-      const leftHtml = segments.slice(half).map((seg, i) => branchHtml(seg, i + half)).join('');
-      const themeHtml = !theme ? '' : mm.themeHidden
-        ? `<button class="mm-theme is-hidden" onclick="toggleMindmapTheme()">主旨（點擊揭曉）</button>`
-        : `<button class="mm-theme" onclick="toggleMindmapTheme()" title="點擊隱藏"><span class="tag">主旨</span>${escapeHtml(theme)}</button>`;
-      const hiddenCount = segments.filter(seg => mm.hidden[seg.key]).length;
+      let barHtml;
+      if (mmUi.edit) {
+        const sel = mmUi.selected;
+        const isRoot = !sel || sel === 'root';
+        const noDown = (cmd, label, title, disabled = false) =>
+          `<button class="btn btn-secondary btn-sm" title="${title}" onmousedown="event.preventDefault()" onclick="${cmd}" ${disabled ? 'disabled' : ''}>${label}</button>`;
+        barHtml = `
+          <section class="control-bar" style="padding:10px 16px;">
+            <div class="mm-toolbar">
+              <span class="badge badge-gold">${SVG_ICONS.edit} 編輯中</span>
+              ${noDown('mmAddChild()', `${SVG_ICONS.plus} 子節點`, '新增子節點（Tab）')}
+              ${noDown('mmAddSibling()', `${SVG_ICONS.plus} 同層節點`, '新增同層節點（Enter）', isRoot)}
+              ${noDown(`mmStartEdit('${sel || 'root'}')`, `${SVG_ICONS.edit} 編輯文字`, '編輯文字（F2 或雙擊）')}
+              ${noDown('mmMove(-1)', '↑ 上移', '上移（Alt+↑）', isRoot)}
+              ${noDown('mmMove(1)', '↓ 下移', '下移（Alt+↓）', isRoot)}
+              ${noDown('mmDelete()', '刪除', '刪除節點與其下層（Delete）', isRoot)}
+              ${noDown('mmUndoLast()', `${SVG_ICONS.rotateCcw} 復原`, '復原（Ctrl+Z）', mmUndo.length === 0)}
+            </div>
+            <div class="mm-toolbar">
+              ${noDown('mmRegenerate()', '依意義段重新產生', '以目前的意義段架構取代所有分支')}
+              ${noDown('mmClear()', '清空分支', '只保留中心主題')}
+              <button class="btn btn-primary btn-sm" onclick="mmExitEdit()">${SVG_ICONS.check} 完成</button>
+            </div>
+            <div class="mm-help" style="flex-basis:100%;">點選節點後：Tab 新增子節點、Enter 新增同層、F2 或雙擊編輯文字、Delete 刪除、Alt+↑↓ 移動、Ctrl+Z 復原。編輯時按 Enter 完成、Shift+Enter 換行、Esc 取消。</div>
+          </section>`;
+      } else {
+        const hiddenCount = root.children.filter(c => mm.hidden[c.id]).length;
+        barHtml = `
+          <section class="control-bar" style="padding:10px 16px;">
+            ${versionHtml}
+            ${sourceHtml}
+            <div class="control-group">
+              ${hiddenCount ? `<span class="badge badge-muted">隱藏中：${hiddenCount} 個</span>` : ''}
+              <button class="btn btn-secondary btn-sm" onclick="setMindmapAllHidden(true)">${SVG_ICONS.eyeOff} 全部隱藏</button>
+              <button class="btn btn-secondary btn-sm" onclick="setMindmapAllHidden(false)">${SVG_ICONS.eye} 全部顯示</button>
+              <button class="btn btn-secondary btn-sm" onclick="toggleMindmapLeaves()">${mm.leaves ? '收起下層' : '展開下層'}</button>
+              <button class="btn btn-primary btn-sm" onclick="mmEnterEdit()">${SVG_ICONS.edit} 編輯心智圖</button>
+            </div>
+            <div class="mm-help" style="flex-basis:100%;">上課時點擊節點即可隱藏或揭曉。${custom ? '' : '按「編輯心智圖」會轉成可自由修改的自訂版本，原本的自動版本仍可隨時切回。'}</div>
+          </section>`;
+      }
+
+      const half = Math.ceil(root.children.length / 2);
+      const rightHtml = root.children.slice(0, half).map((c, i) => mmSubtreeHtml(c, 1, i)).join('');
+      const leftHtml = root.children.slice(half).map((c, i) => mmSubtreeHtml(c, 1, i + half)).join('');
+      const themeHtml = !theme ? '' : mmUi.edit
+        ? `<div class="mm-theme"><span class="tag">主旨</span>${escapeHtml(theme)}</div>`
+        : mm.themeHidden
+          ? `<button class="mm-theme is-hidden" onclick="toggleMindmapTheme()">主旨（點擊揭曉）</button>`
+          : `<button class="mm-theme" onclick="toggleMindmapTheme()" title="點擊隱藏"><span class="tag">主旨</span>${escapeHtml(theme)}</button>`;
+      const rootEditing = mmUi.edit && mmUi.editing === 'root';
+      const rootTitle = rootEditing
+        ? `<textarea class="mm-input" id="mmInput" rows="1" maxlength="300" onkeydown="mmInputKey(event)" onblur="mmFinishEdit(true)" oninput="mmAutosize(this)">${escapeHtml(root.text)}</textarea>`
+        : `<h2>${escapeHtml(root.text.trim() || '中心主題')}</h2>`;
+      const centerAttrs = mmUi.edit && !rootEditing
+        ? `tabindex="0" role="button" data-id="root" onclick="mmSelect('root')" ondblclick="mmStartEdit('root')"`
+        : 'data-id="root"';
 
       return `
-        <section class="control-bar" style="padding:10px 16px;">
-          <div class="control-group">
-            <span class="badge badge-gold">心智圖：${segments.length} 個意義段</span>
-            ${hiddenCount ? `<span class="badge badge-muted">隱藏中：${hiddenCount} 個</span>` : ''}
-            <span style="font-size:0.86rem; color:var(--text-secondary);">點擊意義段即可隱藏或揭曉</span>
-          </div>
-          ${sourceSwitchHtml}
-          <div class="control-group">
-            <button class="btn btn-secondary btn-sm" onclick="setMindmapAllHidden(true)">${SVG_ICONS.eyeOff} 全部隱藏</button>
-            <button class="btn btn-secondary btn-sm" onclick="setMindmapAllHidden(false)">${SVG_ICONS.eye} 全部顯示</button>
-            <button class="btn btn-secondary btn-sm" onclick="toggleMindmapLeaves()">${mm.leaves ? '收起段落摘要' : '展開段落摘要'}</button>
-          </div>
-        </section>
-        <section class="mm-board">
+        ${barHtml}
+        <section class="mm-board ${mmUi.edit ? 'is-editing' : ''}">
           <div class="mm-canvas">
             <svg class="mm-links" aria-hidden="true"></svg>
             <div class="mm-side left">${leftHtml}</div>
-            <div class="mm-center">
-              <h2>${escapeHtml(state.lesson.title.trim() || '未命名課文')}</h2>
+            <div class="mm-center${mmUi.edit && mmUi.selected === 'root' ? ' is-selected' : ''}" ${centerAttrs}>
+              ${rootTitle}
               ${themeHtml}
             </div>
             <div class="mm-side right">${rightHtml}</div>
@@ -3051,30 +3424,39 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
       `;
     }
 
-    // 依實際版面位置畫出中心 → 意義段 → 段落摘要的曲線連結
+    function mmAutosize(el) {
+      el.style.height = 'auto';
+      el.style.height = el.scrollHeight + 'px';
+      drawMindmapLinks();
+    }
+
+    // 依實際版面位置畫出中心 → 各層節點的曲線連結
     function drawMindmapLinks() {
       const canvas = document.querySelector('#appMain .mm-canvas');
       if (!canvas) return;
       const svg = canvas.querySelector('.mm-links');
       if (!svg || getComputedStyle(svg).display === 'none') return;
       const cr = canvas.getBoundingClientRect();
-      const center = canvas.querySelector('.mm-center').getBoundingClientRect();
+      const box = el => el.getBoundingClientRect();
       const curve = (x1, y1, x2, y2, color, width) => {
         const mx = (x1 + x2) / 2;
         return `<path d="M${x1.toFixed(1)} ${y1.toFixed(1)} C${mx.toFixed(1)} ${y1.toFixed(1)}, ${mx.toFixed(1)} ${y2.toFixed(1)}, ${x2.toFixed(1)} ${y2.toFixed(1)}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" />`;
       };
+      const link = (fromEl, toEl, left, width) => {
+        const a = box(fromEl);
+        const b = box(toEl);
+        const color = getComputedStyle(toEl.closest('.mm-side > .mm-sub') || toEl).getPropertyValue('--seg-bd').trim() || getComputedStyle(toEl).borderTopColor;
+        return curve((left ? a.left : a.right) - cr.left, a.top + a.height / 2 - cr.top, (left ? b.right : b.left) - cr.left, b.top + b.height / 2 - cr.top, color, width);
+      };
       const paths = [];
-      canvas.querySelectorAll('.mm-branch').forEach(branch => {
-        const left = branch.parentElement.classList.contains('left');
-        const seg = branch.querySelector('.mm-seg');
-        const sr = seg.getBoundingClientRect();
-        const color = getComputedStyle(seg).borderTopColor;
-        const cy = center.top + center.height / 2 - cr.top;
-        const sy = sr.top + sr.height / 2 - cr.top;
-        paths.push(curve((left ? center.left : center.right) - cr.left, cy, (left ? sr.right : sr.left) - cr.left, sy, color, 4));
-        branch.querySelectorAll('.mm-leaf').forEach(leaf => {
-          const lr = leaf.getBoundingClientRect();
-          paths.push(curve((left ? sr.left : sr.right) - cr.left, sy, (left ? lr.right : lr.left) - cr.left, lr.top + lr.height / 2 - cr.top, color, 2));
+      const center = canvas.querySelector('.mm-center');
+      canvas.querySelectorAll('.mm-side').forEach(side => {
+        const left = side.classList.contains('left');
+        side.querySelectorAll(':scope > .mm-sub > .mm-node').forEach(n => paths.push(link(center, n, left, 4)));
+        side.querySelectorAll('.mm-sub').forEach(sub => {
+          const parentNode = sub.querySelector(':scope > .mm-node');
+          const width = parentNode.classList.contains('d1') ? 2.5 : 1.8;
+          sub.querySelectorAll(':scope > .mm-children > .mm-sub > .mm-node').forEach(n => paths.push(link(parentNode, n, left, width)));
         });
       });
       svg.setAttribute('viewBox', `0 0 ${cr.width} ${cr.height}`);
@@ -3090,18 +3472,28 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
       drawMindmapLinks();
       if (mindmapObserver) mindmapObserver.observe(canvas);
       if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawMindmapLinks);
+      const input = document.getElementById('mmInput');
+      if (input) {
+        input.focus({ preventScroll: true });
+        input.setSelectionRange(input.value.length, input.value.length);
+        mmAutosize(input);
+        input.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      } else if (mmUi.edit && mmUi.selected) {
+        const el = canvas.querySelector(`[data-id="${mmUi.selected}"]`);
+        if (el && el.tagName === 'BUTTON' || (el && el.getAttribute('tabindex') === '0')) el.focus({ preventScroll: true });
+      }
     }
 
     window.addEventListener('resize', drawMindmapLinks);
 
-    function toggleMindmapBranch(segKey) {
-      state.mindmap.hidden[segKey] = !state.mindmap.hidden[segKey];
+    function toggleMindmapNode(id) {
+      state.mindmap.hidden[id] = !state.mindmap.hidden[id];
       saveState(true);
       render();
     }
 
     function setMindmapAllHidden(hidden) {
-      getReviewStructure().forEach(seg => { state.mindmap.hidden[seg.key] = hidden; });
+      getMindmapRoot().children.forEach(c => { state.mindmap.hidden[c.id] = hidden; });
       if (state.lesson.theme.trim()) state.mindmap.themeHidden = hidden;
       saveState(true);
       render();
@@ -3286,7 +3678,7 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
     async function exportJsonBackup() {
       const text = JSON.stringify(state, null, 2);
       const dateStr = new Date().toISOString().slice(0, 10);
-      const filename = `偵探情報分析_${safeFileName(state.lesson.title) || '課堂'}_課堂紀錄_${dateStr}.json`;
+      const filename = `段落結構教學_${safeFileName(state.lesson.title) || '課堂'}_課堂紀錄_${dateStr}.json`;
       const result = await deliverJsonFile(filename, text);
       if (result !== 'failed' && result !== 'declined') closeModal();
       reportDelivery(result, '課堂紀錄', filename, text);
@@ -3402,7 +3794,7 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
         title: '重置整堂課資料',
         bodyHtml: `
           <p style="margin:0; color:#f4b3b3; font-weight:700;">警告：此操作將清除本堂課的所有紀錄！</p>
-          <p style="margin:0; font-size:0.94rem; color:var(--text-secondary);">包含：心智圖顯示狀態、自然段揭露狀態與修改過的摘要、所有小組分類、全班共識以及文章審視疑點，全部將恢復為初始狀態（「課文設定」會保留）。建議重置前可先「匯出」備份。</p>
+          <p style="margin:0; font-size:0.94rem; color:var(--text-secondary);">包含：心智圖顯示狀態、摘要顯示狀態與修改過的摘要、所有小組分類、全班共識以及文章審視疑點，全部將恢復為初始狀態（「課文設定」會保留）。建議重置前可先「匯出」備份。</p>
         `,
         footerHtml: `
           <button class="btn btn-secondary" onclick="closeModal()">取消</button>
@@ -3434,7 +3826,8 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
         guidingQuestion: l.guidingQuestion,
         subtitle: l.subtitle,
         coverImage: l.coverImage,
-        theme: l.theme
+        theme: l.theme,
+        mindmap: l.mindmap
       };
     }
 
@@ -3446,7 +3839,8 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
         guidingQuestion: d.guidingQuestion.trim(),
         subtitle: d.subtitle.trim(),
         coverImage: d.coverImage,
-        theme: d.theme.trim()
+        theme: d.theme.trim(),
+        mindmap: d.mindmap
       });
     }
 
@@ -3550,8 +3944,8 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
 
         <div class="setup-section">
           <h4>自然段摘要與參考意義段 <span class="badge badge-gold">共 ${n} 段・${segs.length} 個意義段</span></h4>
-          <p class="setup-hint">每格是一個自然段的摘要，會出現在「01 情報揭露」的情報卡上。點擊段與段之間的「在此分段」可設定教師參考答案，並在色塊上方填寫意義段名稱（學生畫面預設看不到）。</p>
-          ${countChanged ? `<div class="setup-warn">自然段數量已由 ${paraCount()} 段改為 ${n} 段：套用後會清除目前各組切分、全班共識、文章審視紀錄與揭露狀態。</div>` : ''}
+          <p class="setup-hint">每格是一個自然段的摘要，會出現在「01 段落摘要」的卡片上。點擊段與段之間的「在此分段」可設定教師參考答案，並在色塊上方填寫意義段名稱（學生畫面預設看不到）。</p>
+          ${countChanged ? `<div class="setup-warn">自然段數量已由 ${paraCount()} 段改為 ${n} 段：套用後會清除目前各組切分、全班共識、文章審視紀錄與摘要顯示狀態。</div>` : ''}
           ${segHtml}
           <div class="setup-actions">
             <button class="btn btn-secondary btn-sm" onclick="setupInsertPara(${n})" ${n >= MAX_PARAS ? 'disabled' : ''}>${SVG_ICONS.plus} 在最後新增一段</button>
@@ -3577,7 +3971,7 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
           <label class="setup-field">全文主旨（選填，顯示在心智圖中心，上課時可先隱藏再揭曉）
             <textarea class="form-textarea" rows="2" placeholder="例如：藉由父親的背影，表達對父親深沉的思念與愧疚。" oninput="setupDraft.theme = this.value">${escapeHtml(d.theme)}</textarea>
           </label>
-          <p class="setup-hint">心智圖的分支與「04 文章審視」使用同一份架構（教師參考或全班共識），葉節點為各自然段摘要。</p>
+          <p class="setup-hint">心智圖預設依意義段自動產生（與「04 文章審視」同一份架構）；也可以在 05 頁按「編輯心智圖」，像一般心智圖 App 一樣自由設定階層與內容。${d.mindmap && d.mindmap.mode === 'custom' ? '目前使用：自訂心智圖。' : ''}</p>
         </div>
       `;
       body.scrollTop = scrollTop;
