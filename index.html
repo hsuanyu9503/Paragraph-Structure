@@ -1528,7 +1528,43 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     }
 
     /* 課文設定（公版設定編輯器） */
-    /* 教材庫與課文全文 */
+    /* 教材庫首頁 */
+    body.home-active .mode-nav, body.home-active .teacher-tools { display: none; }
+    .brand { cursor: pointer; }
+    .home { max-width: 1180px; margin: 0 auto; padding: 8px 4px 40px; display: flex; flex-direction: column; gap: 24px; }
+    .home-hero { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; padding-bottom: 18px; border-bottom: 1px solid var(--border-subtle); }
+    .home-hero h2 { margin: 0 0 6px; font-size: clamp(1.8rem, 3vw, 2.4rem); color: var(--accent-gold); letter-spacing: 0.06em; }
+    .home-hero p { margin: 0; color: var(--text-secondary); }
+    .home-hero-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .home-hero-actions .btn svg { width: 16px; height: 16px; }
+    .home-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 18px; }
+    .home-card { position: relative; display: flex; flex-direction: column; background: var(--bg-panel); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); overflow: hidden; transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease; }
+    .home-card:hover { transform: translateY(-3px); border-color: var(--accent-gold-border); box-shadow: var(--shadow-md); }
+    .home-card.is-current { border-color: var(--accent-gold-border); }
+    .home-open { all: unset; cursor: pointer; display: flex; flex-direction: column; flex: 1; }
+    .home-open:focus-visible { outline: 2px solid var(--accent-gold); outline-offset: -2px; }
+    .home-cover { aspect-ratio: 4 / 3; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #1d2c44, #2a3d5c 60%, #3a3326); }
+    .home-cover span { font-size: 4rem; font-weight: 800; color: var(--accent-gold); opacity: .85; }
+    .home-cover.has-image { background: var(--bg-deep) center / cover no-repeat; }
+    .home-flag { position: absolute; top: 10px; left: 10px; background: rgba(12, 20, 33, 0.85); }
+    .home-info { padding: 14px 16px 6px; display: flex; flex-direction: column; gap: 4px; }
+    .home-info h3 { margin: 0; font-size: 1.2rem; line-height: 1.35; color: var(--text-primary); }
+    .home-sub { margin: 0; font-size: .9rem; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .home-meta { margin: 4px 0 0; font-size: .8rem; color: var(--text-muted); }
+    .home-actions { display: flex; gap: 4px; padding: 6px 10px 10px; }
+    .home-icon-btn { display: inline-flex; align-items: center; gap: 5px; padding: 6px 9px; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--text-secondary); font: inherit; font-size: .82rem; cursor: pointer; }
+    .home-icon-btn:hover { background: var(--bg-card); color: var(--text-primary); }
+    .home-icon-btn.danger:hover { background: var(--danger-soft); color: #f4b3b3; }
+    .home-icon-btn svg { width: 14px; height: 14px; }
+    .home-new { cursor: pointer; align-items: center; justify-content: center; gap: 10px; min-height: 260px; border: 2px dashed var(--border-strong); background: transparent; color: var(--text-secondary); font: inherit; font-size: 1.05rem; font-weight: 700; }
+    .home-new:hover { color: var(--accent-gold); }
+    .home-new-plus { display: flex; width: 52px; height: 52px; border-radius: 50%; align-items: center; justify-content: center; background: var(--accent-gold-soft); color: var(--accent-gold); }
+    .home-new-plus svg { width: 24px; height: 24px; }
+    .home-foot { padding-top: 16px; border-top: 1px solid var(--border-subtle); font-size: .88rem; color: var(--text-muted); line-height: 1.7; }
+    .home-foot p { margin: 0 0 6px; }
+    .home-foot strong { color: var(--text-secondary); }
+
+    /* 教材庫（舊版清單樣式） */
     .lib-list { display:flex; flex-direction:column; gap:8px; }
     .lib-row { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; padding:10px 12px; border:1px solid var(--border-subtle); border-radius:var(--radius-sm); background:var(--bg-base); }
     .lib-row.is-current { border-color:var(--accent-gold-border); background:rgba(212,163,89,0.08); }
@@ -1673,7 +1709,7 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
 
   <!-- 頂部導覽列 -->
   <header class="topbar">
-    <div class="brand">
+    <div class="brand" onclick="openLibraryModal()" title="回到教材庫">
       <div class="brand-icon" aria-hidden="true">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
           <rect x="9" y="2" width="6" height="6" rx="1"></rect><rect x="16" y="16" width="6" height="6" rx="1"></rect><rect x="2" y="16" width="6" height="6" rx="1"></rect><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3"></path><path d="M12 12V8"></path>
@@ -1707,7 +1743,7 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
         <span class="save-dot"></span>
         <span id="saveStatusText">已就緒</span>
       </div>
-      <button class="tool-btn" onclick="openLibraryModal()" title="選擇、新增或刪除課文">
+      <button class="tool-btn" onclick="openLibraryModal()" title="回到教材庫首頁">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
         教材庫
       </button>
@@ -1913,7 +1949,12 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
     let libDbPromise = null;
     let libSaveTimer = null;
     let libLastSig = '';
-    let libraryModalOpen = false;
+    let homeView = false; // 是否顯示教材庫首頁
+    const HOME_ICONS = {
+      link: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>',
+      trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path></svg>',
+      backup: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>'
+    };
     const COVER_IMAGE_RE = /^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/;
     // 心智圖常數與編輯狀態需在讀取存檔（loadState）之前宣告
     const MM_MAX_DEPTH = 6;
@@ -2188,7 +2229,6 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
       document.getElementById('modalBackdrop').classList.remove('open');
       document.querySelector('#modalBackdrop .modal-dialog').classList.remove('wide');
       setupDraft = null;
-      libraryModalOpen = false;
     }
 
     document.getElementById('modalBackdrop').addEventListener('click', closeModal);
@@ -2197,6 +2237,7 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
        4. 模式切換與主渲染流程
        ========================================================================== */
     function switchMode(mode) {
+      homeView = false;
       state.activeMode = mode;
       saveState(true);
       render();
@@ -2208,7 +2249,15 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
       const lessonTitle = state.lesson.title.trim();
       document.title = '讀懂文章結構';
       document.getElementById('brandSubtitle').textContent = lessonTitle ? `〈${lessonTitle}〉` : '國文自然段・意義段';
-      document.body.classList.toggle('case-active', state.activeMode === 'cover');
+      document.body.classList.toggle('case-active', state.activeMode === 'cover' && !homeView);
+      document.body.classList.toggle('home-active', homeView);
+      if (homeView) {
+        document.getElementById('brandSubtitle').textContent = '國文自然段・意義段';
+        document.getElementById('appMain').innerHTML = '<section class="home"><p class="setup-hint">讀取中…</p></section>';
+        setupMindmapLinks();
+        renderLibraryBody();
+        return;
+      }
       // 更新頂部導覽列 active 狀態
       document.querySelectorAll('.mode-btn').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.mode === state.activeMode);
@@ -4233,6 +4282,8 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
         const entry = await libGet('lessons', id);
         if (!entry || entry.deleted) { showToast('找不到這一課'); return; }
         closeModal();
+        if (id === state.lessonId) { leaveHome(); return; }
+        homeView = false;
         switchToState(loadStateFromEntry(entry), `已開啟「${entry.title || '未命名課文'}」`);
       } catch (e) {
         showToast('開啟失敗，請再試一次');
@@ -4242,6 +4293,7 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
     async function createLibraryLesson() {
       try { await saveCurrentToLibrary(); } catch (e) { /* 仍可建立新課 */ }
       closeModal();
+      homeView = false;
       switchToState(createInitialState(BLANK_LESSON), '已新增一課，請填寫課文設定');
       saveCurrentToLibrary(true).catch(() => {});
       openSetupModal();
@@ -4322,13 +4374,14 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
       const m = /^#lesson=([A-Za-z0-9]+)$/.exec(location.hash);
       if (!m) return false;
       try {
-        if (m[1] === state.lessonId) return true;
+        if (m[1] === state.lessonId) { leaveHome(); return true; }
         await saveCurrentToLibrary();
         const entry = await libGet('lessons', m[1]);
         if (!entry || entry.deleted || !entry.state) {
           showToast('這台裝置的教材庫裡找不到這一課，請從教材庫選擇');
           return false;
         }
+        homeView = false;
         switchToState(loadStateFromEntry(entry), `已打開「${entry.title || '未命名課文'}」`);
         return true;
       } catch (e) {
@@ -4340,62 +4393,88 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
       openLessonFromHash().then(ok => { if (ok) closeModal(); });
     });
 
-    /* ---------- 教材庫視窗 ---------- */
+    /* ---------- 教材庫首頁 ---------- */
+    // 首頁不是一個教學模式，不存進課堂資料；網頁打開時、按「教材庫」或左上角標誌時顯示
     function openLibraryModal() {
-      openModal({
-        title: '教材庫',
-        bodyHtml: '<p class="setup-hint">讀取中…</p>',
-        footerHtml: `<button class="btn btn-secondary" onclick="closeModal()">關閉</button>`
-      });
-      document.querySelector('#modalBackdrop .modal-dialog').classList.add('wide');
-      libraryModalOpen = true;
-      renderLibraryBody();
+      closeModal();
+      homeView = true;
+      mmUi.edit = false;
+      mmUi.editing = null;
+      render();
+      window.scrollTo(0, 0);
+    }
+
+    function leaveHome() {
+      if (!homeView) return;
+      homeView = false;
+      render();
     }
 
     async function renderLibraryBody() {
-      if (!libraryModalOpen) return;
-      const body = document.getElementById('modalBody');
+      if (!homeView) return;
+      const main = document.getElementById('appMain');
       let lessons = [];
       try {
         await saveCurrentToLibrary();
         lessons = (await libGetAll('lessons')).filter(e => !e.deleted && e.state);
       } catch (e) {
-        body.innerHTML = '<div class="setup-warn">這個瀏覽器無法使用教材庫（IndexedDB 無法使用，例如無痕模式）。仍可用「匯出/匯入」保存資料。</div>';
-        return;
+        lessons = null;
       }
-      if (!libraryModalOpen) return;
-      lessons.sort((a, b) => b.updatedAt - a.updatedAt);
+      if (!homeView) return;
       const fmt = ts => new Date(ts).toLocaleString('zh-TW', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
-      const rows = lessons.map(e => {
-        const l = e.state.lesson;
-        const current = e.id === state.lessonId;
-        const wbText = l.whiteboardUrl ? '已連結電子白板' : '未連結電子白板';
-        return `
-          <div class="lib-row ${current ? 'is-current' : ''}">
-            <div class="lib-main">
-              <div class="lib-title">${escapeHtml(l.title || '未命名課文')} ${current ? '<span class="badge badge-gold">上課中</span>' : ''}</div>
-              <div class="lib-meta">${l.summaries.length} 段・${wbText}・更新於 ${fmt(e.updatedAt)}</div>
+      let cards = '';
+      if (lessons === null) {
+        cards = '<div class="setup-warn" style="grid-column:1/-1;">這個瀏覽器無法使用教材庫（例如無痕模式）。仍然可以按右上方「繼續上課」使用目前這一課，並用「匯出/匯入」保存資料。</div>';
+      } else {
+        lessons.sort((a, b) => b.updatedAt - a.updatedAt);
+        cards = lessons.map(e => {
+          const l = e.state.lesson;
+          const current = e.id === state.lessonId;
+          const title = l.title.trim() || '未命名課文';
+          const cover = COVER_IMAGE_RE.test(l.coverImage)
+            ? `<div class="home-cover has-image" style="background-image:url('${l.coverImage}')"></div>`
+            : `<div class="home-cover"><span>${escapeHtml(Array.from(title)[0])}</span></div>`;
+          const safeTitle = escapeHtml(title.replace(/['\\]/g, ''));
+          return `
+            <article class="home-card ${current ? 'is-current' : ''}">
+              <button class="home-open" onclick="openLibraryLesson('${e.id}')" aria-label="開始上課：${escapeHtml(title)}">
+                ${cover}
+                ${current ? '<span class="badge badge-gold home-flag">上次上到這裡</span>' : ''}
+                <div class="home-info">
+                  <h3>${escapeHtml(title)}</h3>
+                  <p class="home-sub">${escapeHtml(l.subtitle.trim() || '　')}</p>
+                  <p class="home-meta">${l.summaries.length} 段${l.whiteboardUrl ? '・已連結電子白板' : ''}・${fmt(e.updatedAt)}</p>
+                </div>
+              </button>
+              <div class="home-actions">
+                <button class="home-icon-btn" onclick="copyLessonLink('${e.id}')" title="複製這一課的連結（可貼到電子白板）">${HOME_ICONS.link}<span>複製連結</span></button>
+                <button class="home-icon-btn danger" onclick="confirmDeleteLibraryLesson('${e.id}', '${safeTitle}')" title="刪除這一課">${HOME_ICONS.trash}<span>刪除</span></button>
+              </div>
+            </article>`;
+        }).join('') + `
+          <button class="home-card home-new" onclick="createLibraryLesson()">
+            <span class="home-new-plus">${SVG_ICONS.plus}</span>
+            <span>新增一課</span>
+          </button>`;
+      }
+      main.innerHTML = `
+        <section class="home">
+          <div class="home-hero">
+            <div>
+              <h2>我的課文</h2>
+              <p>選一課開始上課。每一課各自保存課文設定與課堂紀錄。</p>
             </div>
-            <div class="lib-actions">
-              ${current ? '' : `<button class="btn btn-primary btn-sm" onclick="openLibraryLesson('${e.id}')">開啟</button>`}
-              <button class="btn btn-secondary btn-sm" onclick="copyLessonLink('${e.id}')" title="複製直接打開這一課的網址">複製連結</button>
-              <button class="btn btn-danger btn-sm" onclick="confirmDeleteLibraryLesson('${e.id}', '${escapeHtml((l.title || '').replace(/['\\]/g, ''))}')">刪除</button>
+            <div class="home-hero-actions">
+              <button class="btn btn-secondary" onclick="openBackupModal()">${HOME_ICONS.backup} 匯出/匯入</button>
+              <button class="btn btn-primary" onclick="createLibraryLesson()">${SVG_ICONS.plus} 新增一課</button>
             </div>
-          </div>`;
-      }).join('');
-      body.innerHTML = `
-        <div class="setup-section">
-          <h4><span style="display:flex; align-items:center; gap:8px;">我的課文 <span class="badge badge-gold">共 ${lessons.length} 課</span></span>
-            <button class="btn btn-primary btn-sm" onclick="createLibraryLesson()">${SVG_ICONS.plus} 新增一課</button>
-          </h4>
-          <p class="setup-hint">每一課會各自保存課文設定與課堂紀錄，切換前會自動儲存目前這一課。教材庫存在這台裝置的瀏覽器裡；換電腦請用「匯出/匯入」。</p>
-          <div class="lib-list">${rows || '<p class="setup-hint">教材庫是空的。</p>'}</div>
-        </div>
-        <div class="setup-section">
-          <h4>搭配電子白板 Teaching Studio</h4>
-          <p class="setup-hint">課文 PDF 放在電子白板裡（可以書寫、投影）。在白板那一頁的「網址」備註貼上這一課的連結（按上方「複製連結」），上課時就能從課文直接打開分段活動；在「課文設定」貼上白板教材的網址，按頂部「課文全文」就能回到課文。</p>
-        </div>
-      `;
+          </div>
+          <div class="home-grid">${cards}</div>
+          <footer class="home-foot">
+            <p><strong>搭配電子白板 Teaching Studio：</strong>課文 PDF 放在白板裡。按課文卡片上的「複製連結」，貼到白板那一頁的「網址」備註，上課時就能從課文直接打開分段活動；在「課文設定」貼上白板教材的網址，上課時按「課文全文」就能回到課文。</p>
+            <p>教材庫存在這台裝置的瀏覽器裡，換電腦請用「匯出/匯入」。</p>
+          </footer>
+        </section>`;
     }
 
     window.addEventListener('pagehide', () => { saveCurrentToLibrary().catch(() => {}); });
