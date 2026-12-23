@@ -129,9 +129,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       --border-subtle: rgba(185, 196, 212, 0.14);
       --border-strong: rgba(185, 196, 212, 0.28);
 
-      --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.28);
-      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.38);
-      --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.55);
+      --shadow-sm: none;
+      --shadow-md: none;
+      --shadow-lg: none;
 
       --radius-sm: 8px;
       --radius-md: 12px;
@@ -225,7 +225,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       width: 46px; height: 46px; border-radius: 13px; flex-shrink: 0;
       background: linear-gradient(135deg, rgba(212, 163, 89, 0.26), rgba(212, 163, 89, 0.08));
       border: 2px solid var(--accent-gold-border);
-      box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.35);
       display: flex; align-items: center; justify-content: center; color: var(--accent-gold);
     }
     .brand-text { min-width: 0; }
@@ -254,7 +253,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       background: linear-gradient(135deg, rgba(212, 163, 89, 0.22), rgba(26, 37, 56, 0.9));
       border-color: rgba(244, 239, 230, 0.85);
       color: var(--text-primary);
-      box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.4);
     }
     .mode-btn .num {
       flex-shrink: 0; width: 30px; height: 26px; border-radius: 8px;
@@ -274,7 +272,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       font-size: 0.78rem; color: var(--text-muted);
       display: flex; align-items: center; gap: 7px; padding: 0 10px; white-space: nowrap; min-width: 0;
     }
-    .save-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--success); box-shadow: 0 0 6px var(--success); flex-shrink: 0; }
+    .save-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--success);flex-shrink: 0; }
 
     /* 首頁只顯示教材庫；上課時顯示上課流程與工具 */
     body.home-active .lesson-only { display: none; }
@@ -296,7 +294,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       body:not(.nav-expanded) .side-collapse svg { transform: rotate(180deg); }
       body:not(.nav-expanded) .nav-item, body:not(.nav-expanded) .mode-btn, body:not(.nav-expanded) .tool-btn { justify-content: center; padding: 8px 0; gap: 0; }
       body:not(.nav-expanded) .side-bottom { flex-direction: column; gap: 10px; }
-      body.nav-expanded .sidebar { position: fixed; left: 0; box-shadow: var(--shadow-lg); }
+      body.nav-expanded .sidebar { position: fixed; left: 0;}
     }
 
     /* ==========================================================================
@@ -350,7 +348,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     .btn-primary {
       background: linear-gradient(135deg, var(--accent-gold), var(--accent-gold-dark));
       color: #0c1421;
-      box-shadow: 0 3px 10px rgba(212, 163, 89, 0.25);
     }
 
     .btn-primary:hover {
@@ -448,7 +445,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       border-radius: var(--radius-lg);
       background: var(--bg-panel);
       border: 1px solid var(--border-strong);
-      box-shadow: var(--shadow-sm);
       display: flex;
       flex-direction: column;
       overflow: hidden;
@@ -457,7 +453,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
     .intel-card:hover {
       transform: translateY(-2px);
-      box-shadow: var(--shadow-md);
     }
 
     .intel-card.sealed {
@@ -811,7 +806,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
     .cut-divider.is-cut::before {
       border-left: 3px solid var(--accent-gold);
-      box-shadow: 0 0 10px rgba(212, 163, 89, 0.45);
     }
 
     .cut-btn-circle {
@@ -827,7 +821,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       align-items: center;
       justify-content: center;
       transition: all 0.18s ease;
-      box-shadow: var(--shadow-sm);
     }
 
     .cut-divider:hover .cut-btn-circle {
@@ -1084,7 +1077,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       border-radius: var(--radius-lg);
       padding: 16px 38px;
       text-align: center;
-      box-shadow: 0 0 28px rgba(212, 163, 89, 0.18);
       position: relative;
     }
 
@@ -1139,13 +1131,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      box-shadow: var(--shadow-sm);
       transition: all 0.22s ease;
     }
 
     .review-card.is-flagged {
       border-color: var(--danger);
-      box-shadow: 0 0 0 2px rgba(217, 107, 107, 0.28), var(--shadow-md);
+      box-shadow: 0 0 0 2px rgba(217, 107, 107, 0.28);
     }
 
     .review-card-top {
@@ -1227,7 +1218,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       justify-content: center;
       gap: 12px;
       text-align: center;
-      box-shadow: var(--shadow-sm);
     }
 
     .review-guiding-tag {
@@ -1348,7 +1338,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       background: var(--bg-panel);
       border: 1px solid var(--accent-gold-border);
       border-radius: var(--radius-lg);
-      box-shadow: var(--shadow-lg);
       overflow: hidden;
       animation: modalIn 0.2s ease-out;
     }
@@ -1458,13 +1447,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     /* 課文設定（公版設定編輯器） */
     .cloud-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: -6px; font-size: 0.9rem; color: var(--text-secondary); }
     .cloud-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; background: var(--text-muted); }
-    .cloud-dot.on { background: var(--success); box-shadow: 0 0 8px var(--success); }
+    .cloud-dot.on { background: var(--success);}
     .cloud-dot.busy { background: var(--accent-gold); animation: cloudPulse 1s ease-in-out infinite; }
     .cloud-dot.warn { background: #e6a23c; }
     @keyframes cloudPulse { 50% { opacity: .35; } }
     .cloud-text { min-width: 0; overflow-wrap: anywhere; }
     .cloud-text a { color: var(--accent-gold); }
-    .cloud-btn { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; min-height: 42px; padding: 6px 16px; border-radius: 999px; border: 2px solid var(--border-strong); background: var(--bg-base); font-size: 0.92rem; font-weight: 800; color: var(--text-primary); box-shadow: 2px 2px 0 rgba(0,0,0,.3); }
+    .cloud-btn { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; min-height: 42px; padding: 6px 16px; border-radius: 999px; border: 2px solid var(--border-strong); background: var(--bg-base); font-size: 0.92rem; font-weight: 800; color: var(--text-primary);}
     .cloud-btn:hover { border-color: var(--accent-gold-border); color: var(--accent-gold); }
     .cloud-btn svg { width: 18px; height: 18px; }
     p, .home-sub, .cloud-text { text-wrap: balance; text-wrap: pretty; }
@@ -1477,7 +1466,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       flex-shrink: 0; width: 50px; height: 50px; border-radius: 14px;
       display: inline-flex; align-items: center; justify-content: center;
       border: 2px solid var(--border-strong); background: var(--bg-base); color: var(--text-primary);
-      box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.35);
     }
     .round-btn:hover { border-color: var(--accent-gold-border); color: var(--accent-gold); }
     .round-btn svg { width: 22px; height: 22px; }
@@ -1487,7 +1475,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       min-height: 46px; padding: 8px 20px; border-radius: 999px;
       border: 2px solid var(--border-strong); background: var(--bg-base);
       font-size: 1rem; font-weight: 800; color: var(--text-secondary);
-      box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.3);
     }
     .chip:hover { color: var(--text-primary); }
     .chip.active { background: var(--accent-gold); border-color: var(--accent-gold); color: #0c1421; }
@@ -1496,7 +1483,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       padding: 22px 26px; border-radius: 20px;
       border: 2px solid var(--accent-gold-border);
       background: linear-gradient(135deg, #24364f, #1a2538 70%);
-      box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.4);
     }
     .home-summary .k { font-size: 0.85rem; font-weight: 800; color: var(--text-secondary); letter-spacing: 0.06em; }
     .home-summary .v { margin-top: 4px; font-size: clamp(1.4rem, 2.6vw, 2rem); font-weight: 800; color: var(--text-primary); line-height: 1.25; overflow-wrap: anywhere; }
@@ -1514,7 +1500,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     .home-card {
       position: relative; display: flex; align-items: stretch; gap: 0;
       border-radius: 18px; border: 2px solid var(--border-strong); background: var(--bg-panel);
-      box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.35); overflow: hidden;
+overflow: hidden;
       transition: border-color .15s ease, transform .15s ease;
     }
     .home-card:hover { border-color: var(--accent-gold-border); transform: translate(-1px, -1px); }
@@ -1548,11 +1534,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       width: 72px; height: 72px; border-radius: 50%;
       display: flex; align-items: center; justify-content: center;
       background: var(--accent-gold); color: #0c1421;
-      border: 3px solid #f4efe6; box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.45);
-    }
+      border: 3px solid #f4efe6;    }
     .fab:hover { filter: brightness(1.08); }
     .fab svg { width: 32px; height: 32px; }
-    .menu-pop { position: absolute; right: 0; top: 58px; z-index: 70; min-width: 190px; padding: 6px; border-radius: 14px; border: 2px solid var(--border-strong); background: var(--bg-base); box-shadow: var(--shadow-md); display: flex; flex-direction: column; }
+    .menu-pop { position: absolute; right: 0; top: 58px; z-index: 70; min-width: 190px; padding: 6px; border-radius: 14px; border: 2px solid var(--border-strong); background: var(--bg-base);display: flex; flex-direction: column; }
     .menu-pop button { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; font-size: 0.95rem; font-weight: 700; color: var(--text-secondary); text-align: left; }
     .menu-pop button:hover { background: var(--bg-panel); color: var(--text-primary); }
     .menu-pop svg { width: 18px; height: 18px; }
@@ -1600,7 +1585,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       color: var(--text-primary);
       padding: 12px 18px;
       border-radius: var(--radius-md);
-      box-shadow: var(--shadow-lg);
       font-size: 0.94rem;
       font-weight: 700;
       opacity: 0;
@@ -1618,7 +1602,7 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
 .case-active .main-container { flex:1; min-height:0; width:100%; max-width:none; padding:16px 32px; margin:0; display:flex; }
 .cover-stage { flex:1; min-width:0; min-height:0; display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); gap:clamp(24px,4vw,64px); align-items:center; }
 .cover-stage.no-image { grid-template-columns:minmax(0,1fr); justify-items:center; text-align:center; }
-.cover-figure { margin:0; height:100%; min-height:0; display:flex; align-items:center; justify-content:center; border-radius:var(--radius-lg); overflow:hidden; background:var(--bg-panel); border:1px solid var(--border-strong); box-shadow:var(--shadow-md); }
+.cover-figure { margin:0; height:100%; min-height:0; display:flex; align-items:center; justify-content:center; border-radius:var(--radius-lg); overflow:hidden; background:var(--bg-panel); border:1px solid var(--border-strong);}
 .cover-figure img { display:block; width:100%; height:100%; object-fit:contain; }
 .cover-text { display:flex; flex-direction:column; gap:clamp(14px,2vh,24px); min-width:0; }
 .no-image .cover-text { align-items:center; }
@@ -1653,13 +1637,13 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
 .mm-side.left .mm-sub { flex-direction:row-reverse; }
 .mm-children { display:flex; flex-direction:column; gap:10px; min-width:0; }
 .mm-side.left .mm-children { align-items:flex-end; }
-.mm-center { position:relative; z-index:1; max-width:320px; padding:22px 28px; text-align:center; border-radius:20px; border:2px solid var(--accent-gold); background:linear-gradient(135deg, rgba(212,163,89,0.28), rgba(18,29,47,0.96)); box-shadow:0 0 28px rgba(212,163,89,0.2); display:flex; flex-direction:column; align-items:center; }
+.mm-center { position:relative; z-index:1; max-width:320px; padding:22px 28px; text-align:center; border-radius:20px; border:2px solid var(--accent-gold); background:linear-gradient(135deg, rgba(212,163,89,0.28), rgba(18,29,47,0.96));display:flex; flex-direction:column; align-items:center; }
 .mm-center h2 { margin:0; font-size:clamp(26px,2.6vw,40px); line-height:1.2; letter-spacing:.06em; text-wrap:balance; white-space:pre-line; }
 .mm-theme { margin-top:12px; display:flex; flex-direction:column; gap:4px; font-size:1.02rem; font-weight:600; color:var(--text-primary); line-height:1.5; width:100%; text-align:center; }
 .mm-theme .tag { align-self:center; font-size:.75rem; font-weight:800; padding:2px 10px; border-radius:999px; background:var(--accent-gold); color:#0c1421; letter-spacing:.1em; }
 .mm-theme.is-hidden { padding:8px 12px; border:1px dashed var(--accent-gold-border); border-radius:10px; color:var(--text-secondary); font-size:.9rem; }
 .mm-node { position:relative; z-index:1; flex-shrink:0; max-width:270px; padding:7px 12px; border-radius:10px; border:1px solid var(--seg-bd, var(--accent-gold-border)); background:rgba(12,20,33,0.88); color:var(--text-primary); text-align:left; display:flex; flex-direction:column; gap:6px; font-size:.96rem; font-weight:600; line-height:1.4; }
-.mm-node.d1 { width:210px; max-width:none; padding:12px 14px; border-radius:14px; border-width:2px; background:linear-gradient(var(--seg-bg), var(--seg-bg)), var(--bg-panel); box-shadow:var(--shadow-sm); font-size:1.15rem; font-weight:800; line-height:1.3; }
+.mm-node.d1 { width:210px; max-width:none; padding:12px 14px; border-radius:14px; border-width:2px; background:linear-gradient(var(--seg-bg), var(--seg-bg)), var(--bg-panel);font-size:1.15rem; font-weight:800; line-height:1.3; }
 .mm-node.d3 { max-width:240px; padding:5px 10px; font-size:.88rem; font-weight:500; }
 .mm-node:hover { filter:brightness(1.1); }
 .mm-node:focus-visible, .mm-theme:focus-visible, .mm-center:focus-visible { outline:3px solid var(--accent-gold); outline-offset:3px; }
