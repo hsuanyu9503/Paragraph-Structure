@@ -1612,7 +1612,8 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
 .mm-node { position:relative; z-index:1; flex-shrink:0; max-width:270px; padding:7px 12px; border-radius:10px; border:1px solid var(--seg-bd, var(--accent-gold-border)); background:rgba(12,20,33,0.88); color:var(--text-primary); text-align:left; display:flex; flex-direction:column; gap:6px; font-size:.96rem; font-weight:600; line-height:1.4; }
 .mm-node.d1 { width:210px; max-width:none; padding:12px 14px; border-radius:14px; border-width:2px; background:linear-gradient(var(--seg-bg), var(--seg-bg)), var(--bg-panel);font-size:1.15rem; font-weight:800; line-height:1.3; }
 .mm-node.d3 { max-width:240px; padding:5px 10px; font-size:.88rem; font-weight:500; }
-button.mm-node:hover { filter:brightness(1.1); }
+button.mm-node:hover, .mm-center[role="button"]:hover { filter:brightness(1.1); }
+button.mm-node, .mm-center[role="button"] { cursor:pointer; }
 .mm-node:focus-visible, .mm-theme:focus-visible, .mm-center:focus-visible { outline:3px solid var(--accent-gold); outline-offset:3px; }
 .mm-node.is-selected, .mm-center.is-selected { outline:3px solid #f4efe6; outline-offset:3px; }
 .mm-text { white-space:pre-line; overflow-wrap:anywhere; }
@@ -3308,7 +3309,11 @@ button.mm-node:hover { filter:brightness(1.1); }
         : '';
       const text = node.text.trim() ? escapeHtml(node.text) : '<span class="mm-empty">（空白）</span>';
       const num = node.num ? `<span class="n">${node.num}</span>` : '';
-      if (!mmUi.edit) return `<div class="${cls}" data-id="${node.id}">${meta}<span class="mm-text">${num}${text}</span></div>`;
+      if (!mmUi.edit) {
+        if (!node.children.length) return `<div class="${cls}" data-id="${node.id}">${meta}<span class="mm-text">${num}${text}</span></div>`;
+        const open = mmIsOpen(node, depth);
+        return `<button class="${cls} is-branch" data-id="${node.id}" onclick="toggleMindmapBranch('${node.id}', ${depth})" title="${open ? '點擊收起下一層' : '點擊展開下一層'}" aria-expanded="${open}">${meta}<span class="mm-text">${num}${text}</span></button>`;
+      }
       return `<button class="${cls}" data-id="${node.id}" onclick="mmSelect('${node.id}')" ondblclick="mmStartEdit('${node.id}')">${meta}<span class="mm-text">${num}${text}</span></button>`;
     }
 
@@ -3420,7 +3425,7 @@ button.mm-node:hover { filter:brightness(1.1); }
             <div class="control-group">
               <button class="btn btn-secondary btn-sm" onclick="toggleMindmapZoom()" title="切換整張心智圖縮放到畫面內，或以原始大小顯示（可捲動）">${mmUi.zoom === 'fit' ? '原始大小' : '符合畫面'}</button>
             </div>
-            <div class="mm-help" style="flex-basis:100%;">按「展開一層」一階一階揭示，或按節點旁的 ＋ 只展開那一支。${custom ? '' : '按「編輯心智圖」會轉成可自由修改的自訂版本，原本的自動版本仍可隨時切回。'}</div>
+            <div class="mm-help" style="flex-basis:100%;">點中央主題或按「展開一層」一階一階揭示；點某個節點（或旁邊的 ＋）只展開那一支。${custom ? '' : '按「編輯心智圖」會轉成可自由修改的自訂版本，原本的自動版本仍可隨時切回。'}</div>
           </section>`;
       }
 
@@ -3436,9 +3441,11 @@ button.mm-node:hover { filter:brightness(1.1); }
       const rootTitle = rootEditing
         ? `<textarea class="mm-input" id="mmInput" rows="1" maxlength="300" onkeydown="mmInputKey(event)" onblur="mmFinishEdit(true)" oninput="mmAutosize(this)">${escapeHtml(root.text)}</textarea>`
         : `<h2>${escapeHtml(root.text.trim() || '中心主題')}</h2>`;
-      const centerAttrs = mmUi.edit && !rootEditing
-        ? `tabindex="0" role="button" data-id="root" onclick="mmSelect('root')" ondblclick="mmStartEdit('root')"`
-        : 'data-id="root"';
+      const centerAttrs = mmUi.edit
+        ? (rootEditing ? 'data-id="root"' : `tabindex="0" role="button" data-id="root" onclick="mmSelect('root')" ondblclick="mmStartEdit('root')"`)
+        : root.children.length
+          ? `tabindex="0" role="button" data-id="root" onclick="mmCenterClick()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();mmCenterClick();}" title="點擊展開下一層；全部展開後再點一次收回到第 1 層"`
+          : 'data-id="root"';
 
       return `
         ${barHtml}
@@ -3588,6 +3595,15 @@ button.mm-node:hover { filter:brightness(1.1); }
         ? (delta > 0 ? Math.min(state.mindmap.level, maxDepth) : mmVisibleDepth(root, 0))
         : Math.min(state.mindmap.level, maxDepth);
       setMindmapLevel(current + delta);
+    }
+
+    // 點中央主題：展開一層；全部展開後再點一次，收回到第 1 層
+    function mmCenterClick() {
+      const root = getMindmapRoot();
+      const maxDepth = Math.max(1, mmTreeDepth(root));
+      const mixed = Object.keys(state.mindmap.open).length > 0;
+      if (!mixed && state.mindmap.level >= maxDepth) setMindmapLevel(1);
+      else stepMindmapLevel(1);
     }
 
     function toggleMindmapBranch(id, depth) {
