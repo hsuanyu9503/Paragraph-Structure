@@ -1456,6 +1456,18 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     }
 
     /* 課文設定（公版設定編輯器） */
+    .cloud-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: -6px; font-size: 0.9rem; color: var(--text-secondary); }
+    .cloud-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; background: var(--text-muted); }
+    .cloud-dot.on { background: var(--success); box-shadow: 0 0 8px var(--success); }
+    .cloud-dot.busy { background: var(--accent-gold); animation: cloudPulse 1s ease-in-out infinite; }
+    .cloud-dot.warn { background: #e6a23c; }
+    @keyframes cloudPulse { 50% { opacity: .35; } }
+    .cloud-text { min-width: 0; overflow-wrap: anywhere; }
+    .cloud-text a { color: var(--accent-gold); }
+    .cloud-btn { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; min-height: 42px; padding: 6px 16px; border-radius: 999px; border: 2px solid var(--border-strong); background: var(--bg-base); font-size: 0.92rem; font-weight: 800; color: var(--text-primary); box-shadow: 2px 2px 0 rgba(0,0,0,.3); }
+    .cloud-btn:hover { border-color: var(--accent-gold-border); color: var(--accent-gold); }
+    .cloud-btn svg { width: 18px; height: 18px; }
+    p, .home-sub, .cloud-text { text-wrap: balance; text-wrap: pretty; }
     /* 教材庫首頁：置中的單欄版面 */
     .home [hidden], .menu-pop[hidden] { display: none !important; }
     .home { width: 100%; max-width: 720px; margin: 0 auto; padding: 18px 4px 120px; display: flex; flex-direction: column; gap: 18px; }
@@ -1915,6 +1927,7 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
       search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
       expand: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"></polyline><polyline points="9 21 3 21 3 15"></polyline><line x1="21" y1="3" x2="14" y2="10"></line><line x1="3" y1="21" x2="10" y2="14"></line></svg>',
       plusBig: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>',
+      cloud: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9z"></path></svg>',
       emptyArt: '<svg width="110" height="96" viewBox="0 0 110 96" fill="none"><ellipse cx="55" cy="88" rx="40" ry="5" fill="#0c1421"/><path d="M14 18c14-6 27-6 41 2v62c-14-8-27-8-41-2z" fill="#2a3d5c" stroke="#d4a359" stroke-width="3" stroke-linejoin="round"/><path d="M96 18c-14-6-27-6-41 2v62c14-8 27-8 41-2z" fill="#223047" stroke="#d4a359" stroke-width="3" stroke-linejoin="round"/><path d="M24 32c8-2 15-1 22 2M24 44c8-2 15-1 22 2M24 56c8-2 15-1 22 2M64 34c7-3 14-4 22-2M64 46c7-3 14-4 22-2" stroke="#b9c4d4" stroke-width="2.4" stroke-linecap="round"/><circle cx="88" cy="14" r="8" fill="#d4a359"/><path d="M85 14h6M88 11v6" stroke="#0c1421" stroke-width="2.4" stroke-linecap="round"/></svg>',
       backup: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>'
     };
@@ -4213,7 +4226,13 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
       const sig = sigOf(state);
       if (!force && sig === libLastSig) return;
       libLastSig = sig;
-      await libPut('lessons', { id: state.lessonId, title: state.lesson.title, updatedAt: Date.now(), deleted: false, sig, state: cloneData(state) });
+      await libPut('lessons', { id: state.lessonId, title: state.lesson.title, updatedAt: isPristineSample(state, sig) ? 0 : Date.now(), deleted: false, sig, state: cloneData(state) });
+      scheduleCloudSync();
+    }
+
+    // 還沒動過的預設範例課：更新時間記為 0，不上傳雲端，也不會蓋掉其他裝置上的版本
+    function isPristineSample(s, sig = sigOf(s)) {
+      return s.lessonId === SAMPLE_LESSON_ID && sig === sigOf(createInitialState(SAMPLE_LESSON, SAMPLE_LESSON_ID));
     }
 
     async function ensureLibraryEntry() {
@@ -4278,7 +4297,9 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
 
     async function executeDeleteLibraryLesson(id) {
       try {
-        await libDelete('lessons', id);
+        // 留下刪除紀錄，同步時其他裝置才會一起刪除
+        await libPut('lessons', { id, title: '', updatedAt: Date.now(), deleted: true, sig: '', state: null });
+        scheduleCloudSync();
         if (id === state.lessonId) {
           const others = (await libGetAll('lessons')).filter(e => !e.deleted).sort((a, b) => b.updatedAt - a.updatedAt);
           switchToState(others.length ? loadStateFromEntry(others[0]) : createInitialState(SAMPLE_LESSON));
@@ -4373,6 +4394,11 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
       document.body.classList.remove('nav-expanded');
       render();
       window.scrollTo(0, 0);
+      // 回到首頁時自動同步一次（權杖仍有效時）；並預先載入 Google 登入元件，按鈕才能立刻跳出登入視窗
+      if (cloudSupported()) {
+        loadGis().catch(() => {});
+        if (cloudAccount() && cloudToken() && !cloud.busy) cloudSync().catch(() => {});
+      }
     }
 
     function leaveHome() {
@@ -4451,7 +4477,7 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
                 <span class="home-info">
                   <h3>${escapeHtml(title)} ${isCurrent ? '<span class="badge badge-gold">上次上到這裡</span>' : ''}</h3>
                   <span class="home-sub">${escapeHtml(l.subtitle.trim() || '未填作者／出處')}</span>
-                  <span class="home-meta">${l.summaries.length} 段${l.whiteboardUrl ? '・已連結電子白板' : ''}・${fmt(e.updatedAt)}</span>
+                  <span class="home-meta">${l.summaries.length} 段${l.whiteboardUrl ? '・已連結電子白板' : ''}・${e.updatedAt ? fmt(e.updatedAt) : '範例課文'}</span>
                 </span>
               </button>
               <div class="home-actions">
@@ -4478,10 +4504,12 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
                 <button onclick="toggleHomeMenu(); createLibraryLesson()">${SVG_ICONS.plus} 新增一課</button>
                 <button onclick="toggleHomeMenu(); openBackupModal()">${HOME_ICONS.backup} 匯出/匯入</button>
                 <button onclick="toggleHomeMenu(); toggleFullscreen()">${HOME_ICONS.expand} 全螢幕</button>
+                ${cloudAccount() ? `<button onclick="toggleHomeMenu(); cloudDisconnect()">${HOME_ICONS.cloud} 中斷 Google 雲端連線</button>` : ''}
               </div>
             </div>
           </div>
           <p class="home-tagline">選一課開始上課。每一課各自保存課文設定與課堂紀錄。</p>
+          <div id="cloudBarSlot">${cloudBarHtml()}</div>
           <div class="chip-row" role="group" aria-label="排序">
             <button class="chip ${homeSort === 'recent' ? 'active' : ''}" onclick="setHomeSort('recent')" aria-pressed="${homeSort === 'recent'}">最近使用</button>
             <button class="chip ${homeSort === 'title' ? 'active' : ''}" onclick="setHomeSort('title')" aria-pressed="${homeSort === 'title'}">依課名</button>
@@ -4504,8 +4532,8 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
           <div class="home-list">${listHtml}</div>
           <p class="home-empty" id="homeNoMatch" hidden style="padding:12px;">找不到符合的課文</p>
           <footer class="home-foot">
-            <p><strong>搭配電子白板 Teaching Studio：</strong>課文 PDF 放在白板裡。按課文旁的「複製連結」，貼到白板那一頁的「網址」備註，上課時就能從課文直接打開分段活動；在「課文設定」貼上白板教材的網址，上課時按「課文全文」就能回到課文。</p>
-            <p>教材庫存在這台裝置的瀏覽器裡，換電腦請用「匯出/匯入」。</p>
+            <p><strong>搭配電子白板 Teaching Studio：</strong>把課文旁的「複製連結」貼到白板那一頁的「網址」備註，就能從課文打開分段活動；在「課文設定」貼上白板教材網址，按「課文全文」就能回到課文。</p>
+            <p>連接 Google 雲端後，換電腦或用 iPad 打開同一個網址，課文會自動同步；沒有連接時，請用「匯出/匯入」搬移。</p>
           </footer>
         </section>
         <button class="fab" onclick="createLibraryLesson()" aria-label="新增一課" title="新增一課">${HOME_ICONS.plusBig}</button>`;
@@ -4528,6 +4556,225 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
 
     window.addEventListener('pagehide', () => { saveCurrentToLibrary().catch(() => {}); });
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveCurrentToLibrary().catch(() => {}); });
+
+    /* ==========================================================================
+       13. Google 雲端同步（教材庫的課文設定與課堂紀錄；不含 PDF）
+       沿用 Teaching Studio 的 Google 登入用戶端（同在 hsuanyu9503.github.io），老師不需另外設定。
+       只要求 drive.appdata：資料存在雲端硬碟中這個 App 的隱藏資料夾，看不到老師的其他檔案。
+       檔名 rs-library.json，Teaching Studio 的同步只處理自己的檔名，兩邊不會互相影響。
+       ========================================================================== */
+    const CLOUD_CLIENT_ID = '719169406522-cb6pf6lcdfjs8d2tsdtpukfbshq262re.apps.googleusercontent.com';
+    const CLOUD_SCOPE = 'https://www.googleapis.com/auth/drive.appdata';
+    const CLOUD_FILE = 'rs-library.json';
+    const CLOUD_API = 'https://www.googleapis.com/drive/v3';
+    const CLOUD_UPLOAD = 'https://www.googleapis.com/upload/drive/v3';
+    const CLOUD_TOKEN_KEY = 'rs_gtoken';   // { token, exp }
+    const CLOUD_ACCOUNT_KEY = 'rs_google'; // { email }：連接過的帳號，中斷連線才清除
+    const cloud = { busy: false, error: '', lastSync: 0, tokenClient: null, gisPromise: null, timer: null, pendingAgain: false };
+    try { cloud.lastSync = Number(localStorage.getItem('rs_last_sync')) || 0; } catch (e) { /* ignore */ }
+
+    const cloudRead = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
+    const cloudWrite = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* ignore */ } };
+
+    function cloudClientId() {
+      try { return localStorage.getItem('rs_google_client_id') || CLOUD_CLIENT_ID; } catch (e) { return CLOUD_CLIENT_ID; }
+    }
+
+    // 只有已授權的網址（GitHub Pages）能用這個用戶端登入；Claude 分享連結裡也連不到 Google
+    function cloudSupported() {
+      if (inArtifactHost) return false;
+      if (location.protocol !== 'https:' && !['localhost', '127.0.0.1'].includes(location.hostname)) return false;
+      return location.hostname === 'hsuanyu9503.github.io' || ['localhost', '127.0.0.1'].includes(location.hostname) || !!localStorage.getItem('rs_google_client_id');
+    }
+
+    function cloudToken() {
+      const t = cloudRead(CLOUD_TOKEN_KEY);
+      return t && t.exp > Date.now() + 60000 ? t.token : null;
+    }
+    const cloudAccount = () => cloudRead(CLOUD_ACCOUNT_KEY);
+
+    function loadGis() {
+      if (window.google && window.google.accounts && window.google.accounts.oauth2) return Promise.resolve();
+      if (!cloud.gisPromise) {
+        cloud.gisPromise = new Promise((resolve, reject) => {
+          const s = document.createElement('script');
+          s.src = 'https://accounts.google.com/gsi/client';
+          s.async = true;
+          s.onload = () => resolve();
+          s.onerror = () => { cloud.gisPromise = null; reject(new Error('gis')); };
+          document.head.appendChild(s);
+        });
+      }
+      return cloud.gisPromise;
+    }
+
+    // 必須在使用者點擊的當下呼叫，瀏覽器才允許跳出 Google 登入視窗
+    function requestCloudToken() {
+      return new Promise((resolve, reject) => {
+        if (!(window.google && window.google.accounts && window.google.accounts.oauth2)) { reject(new Error('gis-not-ready')); return; }
+        if (!cloud.tokenClient) {
+          cloud.tokenClient = window.google.accounts.oauth2.initTokenClient({ client_id: cloudClientId(), scope: CLOUD_SCOPE, callback: () => {} });
+        }
+        cloud.tokenClient.callback = r => {
+          if (!r || r.error || !r.access_token) { reject(new Error((r && (r.error_description || r.error)) || 'no-token')); return; }
+          if (window.google.accounts.oauth2.hasGrantedAllScopes && !window.google.accounts.oauth2.hasGrantedAllScopes(r, CLOUD_SCOPE)) {
+            reject(new Error('scope')); return;
+          }
+          cloudWrite(CLOUD_TOKEN_KEY, { token: r.access_token, exp: Date.now() + (Number(r.expires_in) || 3600) * 1000 });
+          resolve(r.access_token);
+        };
+        cloud.tokenClient.error_callback = err => reject(new Error((err && err.type) || 'popup'));
+        const acct = cloudAccount();
+        cloud.tokenClient.requestAccessToken(acct ? { prompt: '', login_hint: acct.email } : { prompt: 'select_account' });
+      });
+    }
+
+    async function cloudConnectClick() {
+      if (cloud.busy) return;
+      if (!cloudToken()) {
+        try {
+          await requestCloudToken();
+        } catch (e) {
+          if (e.message === 'gis-not-ready') { showToast('Google 登入元件載入中，請稍候再按一次'); loadGis().catch(() => showToast('無法載入 Google 登入，請檢查網路')); }
+          else if (e.message === 'scope') showToast('需要勾選「這個應用程式的設定資料」權限才能同步');
+          else if (e.message !== 'popup_closed') showToast('Google 登入沒有完成');
+          return;
+        }
+      }
+      await cloudSync({ manual: true });
+    }
+
+    function cloudDisconnect() {
+      const t = cloudToken();
+      try { if (t && window.google) window.google.accounts.oauth2.revoke(t, () => {}); } catch (e) { /* ignore */ }
+      cloudWrite(CLOUD_TOKEN_KEY, null);
+      cloudWrite(CLOUD_ACCOUNT_KEY, null);
+      cloud.error = '';
+      showToast('已中斷 Google 雲端連線；這台裝置的教材庫不受影響');
+      renderCloudBar();
+    }
+
+    async function cloudFetch(url, options = {}) {
+      const token = cloudToken();
+      if (!token) throw new Error('auth');
+      const res = await fetch(url, { ...options, headers: { ...(options.headers || {}), Authorization: 'Bearer ' + token } });
+      if (res.status === 401) { cloudWrite(CLOUD_TOKEN_KEY, null); throw new Error('auth'); }
+      if (!res.ok) throw new Error('drive-' + res.status);
+      return res;
+    }
+
+    function validCloudEntry(e) {
+      return e && typeof e === 'object' && typeof e.id === 'string' && LESSON_ID_RE.test(e.id) && typeof e.updatedAt === 'number' &&
+        (e.deleted === true || (e.state && typeof e.state === 'object'));
+    }
+
+    // 有變動後稍等幾秒再同步；權杖失效（一小時）時不打擾，等老師回首頁按一下
+    function scheduleCloudSync() {
+      if (!cloudSupported() || !cloudAccount() || !cloudToken()) return;
+      clearTimeout(cloud.timer);
+      cloud.timer = setTimeout(() => { cloudSync().catch(() => {}); }, 4000);
+    }
+
+    async function cloudSync({ manual = false } = {}) {
+      if (cloud.busy) { cloud.pendingAgain = true; return; }
+      if (!cloudToken()) return;
+      cloud.busy = true;
+      cloud.error = '';
+      renderCloudBar();
+      try {
+        await saveCurrentToLibrary();
+        if (!cloudAccount()) {
+          const about = await (await cloudFetch(`${CLOUD_API}/about?fields=user(emailAddress,displayName)`)).json();
+          cloudWrite(CLOUD_ACCOUNT_KEY, { email: about.user && about.user.emailAddress || '' });
+        }
+        const q = encodeURIComponent(`name='${CLOUD_FILE}' and trashed=false`);
+        const list = await (await cloudFetch(`${CLOUD_API}/files?spaces=appDataFolder&q=${q}&fields=files(id,name)`)).json();
+        const file = list.files && list.files[0];
+        let remote = [];
+        if (file) {
+          try {
+            const data = await (await cloudFetch(`${CLOUD_API}/files/${file.id}?alt=media`)).json();
+            if (Array.isArray(data.lessons)) remote = data.lessons;
+          } catch (e) { if (e.message === 'auth') throw e; }
+        }
+        const local = await libGetAll('lessons');
+        const localMap = new Map(local.map(e => [e.id, e]));
+        const merged = new Map();
+        [...remote, ...local].forEach(e => {
+          if (!validCloudEntry(e)) return;
+          const cur = merged.get(e.id);
+          if (!cur || e.updatedAt > cur.updatedAt) merged.set(e.id, e);
+        });
+        let pulled = 0;
+        for (const e of merged.values()) {
+          const l = localMap.get(e.id);
+          if (l && e.updatedAt <= l.updatedAt) continue;
+          if (!e.deleted) {
+            try { e.state = migrateState(cloneData(e.state)); e.state.lessonId = e.id; } catch (err) { continue; }
+            e.sig = sigOf(e.state);
+          }
+          await libPut('lessons', e);
+          pulled += 1;
+        }
+        const upload = [...merged.values()].filter(e => e.updatedAt > 0);
+        const changedRemote = !file || upload.length !== remote.length || upload.some(e => {
+          const r = remote.find(x => x && x.id === e.id);
+          return !r || r.updatedAt !== e.updatedAt;
+        });
+        if (changedRemote) {
+          const payload = JSON.stringify({ app: 'read-structure', version: 1, savedAt: Date.now(), lessons: upload.map(({ id, title, updatedAt, deleted, state: st }) => ({ id, title, updatedAt, deleted: !!deleted, state: deleted ? null : st })) });
+          if (file) {
+            await cloudFetch(`${CLOUD_UPLOAD}/files/${file.id}?uploadType=media`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: payload });
+          } else {
+            const boundary = 'rs' + Math.random().toString(36).slice(2);
+            const body = `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify({ name: CLOUD_FILE, parents: ['appDataFolder'], mimeType: 'application/json' })}\r\n--${boundary}\r\nContent-Type: application/json\r\n\r\n${payload}\r\n--${boundary}--`;
+            await cloudFetch(`${CLOUD_UPLOAD}/files?uploadType=multipart&fields=id`, { method: 'POST', headers: { 'Content-Type': `multipart/related; boundary=${boundary}` }, body });
+          }
+        }
+        // 目前這一課：雲端有較新的版本就換成雲端版本；新裝置上只有未修改的範例課時，換成最近使用的一課
+        const real = [...merged.values()].filter(e => !e.deleted && e.updatedAt > 0).sort((a, b) => b.updatedAt - a.updatedAt);
+        const cur = merged.get(state.lessonId);
+        if (isPristineSample(state) && real.length) {
+          if (cur && cur.updatedAt === 0) await libDelete('lessons', SAMPLE_LESSON_ID);
+          switchToState(loadStateFromEntry(real[0]));
+        } else if (cur && cur.deleted) {
+          switchToState(real.length ? loadStateFromEntry(real[0]) : createInitialState(SAMPLE_LESSON));
+        } else if (cur && cur.sig && cur.sig !== libLastSig) {
+          switchToState(loadStateFromEntry(cur));
+        }
+        cloud.lastSync = Date.now();
+        try { localStorage.setItem('rs_last_sync', String(cloud.lastSync)); } catch (e) { /* ignore */ }
+        if (manual || pulled) showToast(pulled ? `同步完成：更新了 ${pulled} 課` : '同步完成');
+      } catch (e) {
+        cloud.error = e.message === 'auth' ? '連線已過期，點一下重新連線' : '同步失敗，請稍後再試';
+        if (manual) showToast(cloud.error);
+      } finally {
+        cloud.busy = false;
+        if (homeView) renderLibraryBody(); else renderCloudBar();
+        if (cloud.pendingAgain) { cloud.pendingAgain = false; scheduleCloudSync(); }
+      }
+    }
+
+    function cloudBarHtml() {
+      if (!cloudSupported()) {
+        return `<div class="cloud-bar"><span class="cloud-dot off"></span><span class="cloud-text">Google 雲端同步只能在 <a href="https://hsuanyu9503.github.io/test/" target="_blank" rel="noopener">hsuanyu9503.github.io/test</a> 使用</span></div>`;
+      }
+      const acct = cloudAccount();
+      const token = cloudToken();
+      const fmt = ts => ts ? new Date(ts).toLocaleString('zh-TW', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+      if (!acct) {
+        return `<div class="cloud-bar"><span class="cloud-dot off"></span><span class="cloud-text">課文只存在這台裝置</span><button class="cloud-btn" onclick="cloudConnectClick()">${HOME_ICONS.cloud} 連接 Google 雲端同步</button></div>`;
+      }
+      let dot = 'on', text = `已同步到 Google 雲端・${escapeHtml(acct.email || '')}${cloud.lastSync ? `・${fmt(cloud.lastSync)}` : ''}`, btn = '立即同步';
+      if (cloud.busy) { dot = 'busy'; text = '同步中…'; btn = ''; }
+      else if (!token || cloud.error) { dot = 'warn'; text = escapeHtml(cloud.error || '連線已過期（Google 每小時需要重新確認一次）'); btn = '重新連線並同步'; }
+      return `<div class="cloud-bar"><span class="cloud-dot ${dot}"></span><span class="cloud-text">${text}</span>${btn ? `<button class="cloud-btn" onclick="cloudConnectClick()">${HOME_ICONS.cloud} ${btn}</button>` : ''}</div>`;
+    }
+
+    function renderCloudBar() {
+      const el = document.getElementById('cloudBarSlot');
+      if (el) el.innerHTML = cloudBarHtml();
+    }
 
     /* ==========================================================================
        11. 啟動應用程式
