@@ -1046,7 +1046,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     }
 
     /* ==========================================================================
-       7. 模式 04：文章審視（動態架構圖、暫時隱藏、疑點標記）
+       7. 模式 04：文章審視（動態架構圖、暫時隱藏）
        ========================================================================== */
     .review-empty {
       background: rgba(18, 29, 47, 0.8);
@@ -1142,11 +1142,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       flex-direction: column;
       overflow: hidden;
       transition: all 0.22s ease;
-    }
-
-    .review-card.is-flagged {
-      border-color: var(--danger);
-      box-shadow: 0 0 0 2px rgba(217, 107, 107, 0.28);
     }
 
     .review-card-top {
@@ -1274,43 +1269,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     .review-hidden-mask:hover {
       border-color: var(--accent-gold);
       color: var(--text-primary);
-    }
-
-    .doubt-box {
-      margin-top: 4px;
-      background: rgba(217, 107, 107, 0.12);
-      border: 1px solid rgba(217, 107, 107, 0.45);
-      border-radius: var(--radius-sm);
-      padding: 10px 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .doubt-box-header {
-      font-size: 0.85rem;
-      font-weight: 800;
-      color: #f4a4a4;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .doubt-input {
-      width: 100%;
-      background: rgba(12, 20, 33, 0.65);
-      border: 1px solid rgba(217, 107, 107, 0.35);
-      border-radius: 6px;
-      padding: 8px 10px;
-      font-size: 0.94rem;
-      color: var(--text-primary);
-      resize: vertical;
-      min-height: 62px;
-      outline: none;
-    }
-
-    .doubt-input:focus {
-      border-color: #f4a4a4;
     }
 
     .review-card-actions {
@@ -1669,7 +1627,20 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
 .mm-center .mm-input { width:260px; text-align:center; font-size:1.3rem; font-weight:800; }
 .mm-node.is-editing { padding:4px; background:transparent; border-color:transparent; }
 .mm-toolbar { display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
-.mm-toolbar .btn[disabled] { opacity:.4; pointer-events:none; }
+.mm-toolbar .btn[disabled], .mm-levels .btn[disabled] { opacity:.4; pointer-events:none; }
+.mm-fit { width:max-content; max-width:none; margin:0 auto; }
+.mm-board.is-fit .mm-canvas { transform-origin:0 0; margin:0; }
+.mm-nw { position:relative; display:flex; flex-shrink:0; }
+.mm-toggle { position:absolute; top:50%; left:calc(100% + 5px); transform:translateY(-50%); z-index:2; min-width:28px; height:28px; padding:0 7px; border-radius:999px; border:2px solid var(--seg-bd, var(--accent-gold)); background:var(--bg-base); color:var(--text-primary); font-family:var(--font-mono); font-size:.8rem; font-weight:800; line-height:1; cursor:pointer; }
+.mm-side.left .mm-toggle { left:auto; right:calc(100% + 5px); }
+.mm-board { position:relative; }
+.mm-measure { position:absolute; left:0; top:0; visibility:hidden; pointer-events:none; width:max-content; }
+.mm-toggle:not(.is-open) { background:var(--seg-bd, var(--accent-gold)); color:var(--bg-base); }
+.mm-toggle:hover { filter:brightness(1.15); }
+.mm-toggle:focus-visible { outline:3px solid var(--accent-gold); outline-offset:2px; }
+.mm-sub.is-new > .mm-nw { animation:mmReveal .4s ease both; }
+@keyframes mmReveal { from { opacity:0; } to { opacity:1; } }
+@media (prefers-reduced-motion: reduce) { .mm-sub.is-new > .mm-nw { animation:none; } }
 .mm-help { font-size:.82rem; color:var(--text-secondary); }
 @media (max-width:900px) {
   .mm-canvas { grid-template-columns:minmax(0,1fr); min-width:0; width:auto; gap:18px; }
@@ -1683,6 +1654,10 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
   .mm-children, .mm-side.left .mm-children { align-items:stretch; padding-left:14px; }
   .mm-node, .mm-node.d1, .mm-node.d3 { width:auto; max-width:none; }
   .mm-input { width:100%; }
+  .mm-fit { width:auto; }
+  .mm-nw { width:100%; align-items:center; gap:8px; }
+  .mm-nw > .mm-node { flex:1; }
+  .mm-toggle, .mm-side.left .mm-toggle { position:static; transform:none; flex-shrink:0; }
 }
 
   </style>
@@ -1926,7 +1901,7 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
     const MM_MAX_DEPTH = 6;
     const MM_MAX_NODES = 300;
     let mmIdSeq = 0;
-    const mmUi = { edit: false, selected: null, editing: null, isNew: false, prevSelected: null };
+    const mmUi = { edit: false, selected: null, editing: null, isNew: false, prevSelected: null, zoom: 'fit', shown: null };
     const mmUndo = [];
 
     function renderCoverMode() {
@@ -2031,7 +2006,14 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
       if (v.hidden && typeof v.hidden === 'object' && !Array.isArray(v.hidden)) {
         Object.entries(v.hidden).forEach(([k, x]) => { if (/^[\w-]{1,40}$/.test(k) && typeof x === 'boolean') hidden[k] = x; });
       }
-      return { hidden, leaves: v.leaves !== false, themeHidden: v.themeHidden === true };
+      const open = {};
+      if (v.open && typeof v.open === 'object' && !Array.isArray(v.open)) {
+        Object.entries(v.open).forEach(([k, x]) => { if (/^[\w-]{1,40}$/.test(k) && typeof x === 'boolean') open[k] = x; });
+      }
+      // level：顯示到第幾層（1 = 只顯示中心主題的下一層）；舊資料的 leaves 換算過來
+      let level = Number.isInteger(v.level) && v.level >= 0 && v.level <= 20 ? v.level : (v.leaves === false ? 1 : 20);
+      if (!('level' in v) && !('leaves' in v)) level = 1;
+      return { hidden, open, level, themeHidden: v.themeHidden === true };
     }
 
     let state = loadState();
@@ -2212,7 +2194,7 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
 
     function render() {
       state.activeMode = normalizeMode(state.activeMode);
-      if (state.activeMode !== 'mindmap') { mmUi.edit = false; mmUi.editing = null; }
+      if (state.activeMode !== 'mindmap') { mmUi.edit = false; mmUi.editing = null; mmUi.shown = null; }
       const lessonTitle = state.lesson.title.trim();
       document.title = 'Paragraph Structure';
       document.getElementById('brandSubtitle').textContent = lessonTitle ? `〈${lessonTitle}〉` : '國文自然段・意義段';
@@ -2890,7 +2872,7 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
     }
 
     /* ==========================================================================
-       8. 模式 04：文章審視（依教師參考或全班共識產生架構、暫時隱藏、疑點標記）
+       8. 模式 04：文章審視（依教師參考或全班共識產生架構、暫時隱藏）
        ========================================================================== */
     function getReviewSource() {
       const consensusHasData = state.consensus.cuts.length > 0 || Object.values(state.consensus.labels).some(v => String(v).trim());
@@ -2939,10 +2921,9 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
           </section>`;
       }
       const hiddenCount = segments.filter(seg => state.review[seg.key]?.hidden).length;
-      const flaggedCount = segments.filter(seg => state.review[seg.key]?.flagged).length;
 
       const cardsHtml = segments.map((seg, idx) => {
-        const rev = state.review[seg.key] || { hidden: false, flagged: false, note: '' };
+        const rev = state.review[seg.key] || { hidden: false };
 
         let bodyHtml = '';
         if (rev.hidden) {
@@ -2967,42 +2948,23 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
           bodyHtml = parasHtml;
         }
 
-        const doubtHtml = rev.flagged
-          ? `
-            <div class="doubt-box">
-              <div class="doubt-box-header">${SVG_ICONS.flag} 疑點記錄</div>
-              <textarea
-                class="doubt-input"
-                placeholder="輸入本段討論到的疑點說明（自動保存）..."
-                oninput="updateReviewNote('${seg.key}', this.value)"
-              >${escapeHtml(rev.note || '')}</textarea>
-            </div>
-          `
-          : '';
-
         return `
-          <article class="review-card ${rev.flagged ? 'is-flagged' : ''}" style="${segColorStyle(idx)}">
+          <article class="review-card" style="${segColorStyle(idx)}">
             <div class="review-card-top">
               <div class="review-card-title-row">
                 <span class="segment-range-tag">${formatRangeText(seg.start, seg.end)}</span>
-                ${rev.flagged
-                  ? `<span class="status-pill" style="background:var(--danger-soft); color:#f4a4a4; border:1px solid rgba(217,107,107,0.45);">已標記疑點</span>`
-                  : `<span class="review-seg-order">${seg.order}</span>`}
+                <span class="review-seg-order">${seg.order}</span>
               </div>
               <h3 class="review-seg-title">${escapeHtml(seg.title)}</h3>
             </div>
 
             <div class="review-card-body">
               ${bodyHtml}
-              ${doubtHtml}
             </div>
 
             <div class="review-card-actions">
               <button class="card-action-btn" onclick="toggleReviewHidden('${seg.key}')">
                 ${rev.hidden ? `${SVG_ICONS.eye} 恢復顯示` : `${SVG_ICONS.eyeOff} 暫時隱藏`}
-              </button>
-              <button class="card-action-btn" style="${rev.flagged ? 'color:#f4a4a4; border-color:rgba(217,107,107,0.5); background:var(--danger-soft);' : ''}" onclick="toggleReviewFlag('${seg.key}')">
-                ${SVG_ICONS.flag} ${rev.flagged ? '取消疑點' : '標記疑點'}
               </button>
             </div>
           </article>
@@ -3013,7 +2975,6 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
         <section class="control-bar" style="padding:10px 16px;">
           <div class="control-group">
             <span class="badge badge-gold">文章審視架構：${segments.length} 個意義段</span>
-            <span class="badge ${flaggedCount > 0 ? 'badge-gold' : 'badge-muted'}">已標記疑點：${flaggedCount} 處</span>
             ${hiddenCount > 0 ? `<span class="badge badge-muted">暫時隱藏：${hiddenCount} 段</span>` : ''}
           </div>
           ${sourceSwitchHtml}
@@ -3341,7 +3302,7 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
     /* ---------- 繪製 ---------- */
     function mmNodeHtml(node, depth) {
       const editing = mmUi.edit && mmUi.editing === node.id;
-      const hidden = !mmUi.edit && state.mindmap.hidden[node.id] === true;
+      const hidden = !mmUi.edit && !mmForceOpen && state.mindmap.hidden[node.id] === true;
       const cls = `mm-node d${Math.min(depth, 3)}${hidden ? ' is-hidden' : ''}${mmUi.edit && mmUi.selected === node.id ? ' is-selected' : ''}`;
       if (editing) {
         return `<div class="${cls} is-editing" data-id="${node.id}"><textarea class="mm-input" id="mmInput" rows="1" maxlength="300" placeholder="輸入內容" onkeydown="mmInputKey(event)" onblur="mmFinishEdit(true)" oninput="mmAutosize(this)">${escapeHtml(node.text)}</textarea></div>`;
@@ -3357,11 +3318,33 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
       return `<button class="${cls}" data-id="${node.id}" ${handlers}>${meta}<span class="mm-text">${num}${text}</span></button>`;
     }
 
+    // 樹的深度（中心主題為 0）
+    function mmTreeDepth(node) {
+      return node.children.length ? 1 + Math.max(...node.children.map(mmTreeDepth)) : 0;
+    }
+
+    // 這個節點的下一層是否展開：個別設定優先，否則依「顯示到第幾層」
+    let mmForceOpen = false; // 量測「全部展開」尺寸時暫時打開所有分支
+    function mmIsOpen(node, depth) {
+      if (mmUi.edit || mmForceOpen) return true;
+      const o = state.mindmap.open[node.id];
+      if (typeof o === 'boolean') return o;
+      return depth < state.mindmap.level;
+    }
+
+    function mmToggleHtml(node, depth) {
+      if (mmUi.edit || !node.children.length || state.mindmap.hidden[node.id] === true) return '';
+      const open = mmIsOpen(node, depth);
+      return `<button class="mm-toggle${open ? ' is-open' : ''}" onclick="toggleMindmapBranch('${node.id}', ${depth})" title="${open ? '收起下一層' : '展開下一層'}" aria-label="${open ? '收起下一層' : `展開下一層（${node.children.length} 項）`}">${open ? '−' : '+' + node.children.length}</button>`;
+    }
+
     function mmSubtreeHtml(node, depth, colorIdx) {
-      const hidden = !mmUi.edit && state.mindmap.hidden[node.id] === true;
-      const showKids = node.children.length > 0 && !hidden && (mmUi.edit || state.mindmap.leaves || depth + 1 < 2);
+      const hidden = !mmUi.edit && !mmForceOpen && state.mindmap.hidden[node.id] === true;
+      const showKids = node.children.length > 0 && !hidden && mmIsOpen(node, depth);
       const style = depth === 1 ? ` style="${segColorStyle(colorIdx)}"` : '';
-      return `<div class="mm-sub"${style}>${mmNodeHtml(node, depth)}${showKids ? `<div class="mm-children">${node.children.map(c => mmSubtreeHtml(c, depth + 1)).join('')}</div>` : ''}</div>`;
+      const isNew = !mmForceOpen && mmUi.shown && !mmUi.shown.has(node.id);
+      if (!mmForceOpen) mmUi.nextShown.add(node.id);
+      return `<div class="mm-sub${isNew ? ' is-new' : ''}"${style}><div class="mm-nw">${mmNodeHtml(node, depth)}${mmToggleHtml(node, depth)}</div>${showKids ? `<div class="mm-children">${node.children.map(c => mmSubtreeHtml(c, depth + 1)).join('')}</div>` : ''}</div>`;
     }
 
     function renderMindmapMode() {
@@ -3425,6 +3408,9 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
           </section>`;
       } else {
         const hiddenCount = root.children.filter(c => mm.hidden[c.id]).length;
+        const maxDepth = Math.max(1, mmTreeDepth(root));
+        const lv = Math.min(mm.level, maxDepth);
+        const mixed = Object.keys(mm.open).length > 0;
         barHtml = `
           <section class="control-bar" style="padding:10px 16px;">
             ${versionHtml}
@@ -3433,16 +3419,29 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
               ${hiddenCount ? `<span class="badge badge-muted">隱藏中：${hiddenCount} 個</span>` : ''}
               <button class="btn btn-secondary btn-sm" onclick="setMindmapAllHidden(true)">${SVG_ICONS.eyeOff} 全部隱藏</button>
               <button class="btn btn-secondary btn-sm" onclick="setMindmapAllHidden(false)">${SVG_ICONS.eye} 全部顯示</button>
-              <button class="btn btn-secondary btn-sm" onclick="toggleMindmapLeaves()">${mm.leaves ? '收起下層' : '展開下層'}</button>
               <button class="btn btn-primary btn-sm" onclick="mmEnterEdit()">${SVG_ICONS.edit} 編輯心智圖</button>
             </div>
-            <div class="mm-help" style="flex-basis:100%;">上課時點擊節點即可隱藏或揭曉。${custom ? '' : '按「編輯心智圖」會轉成可自由修改的自訂版本，原本的自動版本仍可隨時切回。'}</div>
+            <div class="control-group mm-levels">
+              <span style="font-size:0.86rem; color:var(--text-secondary);">展開層級</span>
+              <button class="btn btn-secondary btn-sm" onclick="stepMindmapLevel(-1)" ${lv <= 0 && !mixed ? 'disabled' : ''}>− 收起一層</button>
+              <span class="badge badge-gold" title="中心主題為第 0 層">${mixed ? '自訂展開' : `顯示到第 ${lv} 層`}・共 ${maxDepth} 層</span>
+              <button class="btn btn-secondary btn-sm" onclick="stepMindmapLevel(1)" ${lv >= maxDepth && !mixed ? 'disabled' : ''}>＋ 展開一層</button>
+              <button class="btn btn-secondary btn-sm" onclick="setMindmapLevel(${maxDepth})" ${lv >= maxDepth && !mixed ? 'disabled' : ''}>全部展開</button>
+            </div>
+            <div class="control-group">
+              <button class="btn btn-secondary btn-sm" onclick="toggleMindmapZoom()" title="切換整張心智圖縮放到畫面內，或以原始大小顯示（可捲動）">${mmUi.zoom === 'fit' ? '原始大小' : '符合畫面'}</button>
+            </div>
+            <div class="mm-help" style="flex-basis:100%;">按「展開一層」一階一階揭示，或按節點旁的 ＋ 只展開那一支；點擊節點本身可隱藏或揭曉。${custom ? '' : '按「編輯心智圖」會轉成可自由修改的自訂版本，原本的自動版本仍可隨時切回。'}</div>
           </section>`;
       }
 
-      const half = Math.ceil(root.children.length / 2);
-      const rightHtml = root.children.slice(0, half).map((c, i) => mmSubtreeHtml(c, 1, i)).join('');
-      const leftHtml = root.children.slice(half).map((c, i) => mmSubtreeHtml(c, 1, i + half)).join('');
+      mmUi.nextShown = new Set();
+      const rootOpen = mmIsOpen(root, 0);
+      const kids = rootOpen ? root.children : [];
+      const half = Math.ceil(kids.length / 2);
+      const rightHtml = kids.slice(0, half).map((c, i) => mmSubtreeHtml(c, 1, i)).join('');
+      const leftHtml = kids.slice(half).map((c, i) => mmSubtreeHtml(c, 1, i + half)).join('');
+      mmUi.shown = mmUi.nextShown;
       const themeHtml = !theme ? '' : mmUi.edit
         ? `<div class="mm-theme"><span class="tag">主旨</span>${escapeHtml(theme)}</div>`
         : mm.themeHidden
@@ -3458,8 +3457,8 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
 
       return `
         ${barHtml}
-        <section class="mm-board ${mmUi.edit ? 'is-editing' : ''}">
-          <div class="mm-canvas">
+        <section class="mm-board ${mmUi.edit ? 'is-editing' : ''} ${mmUi.zoom === 'fit' ? 'is-fit' : ''}">
+          <div class="mm-fit"><div class="mm-canvas">
             <svg class="mm-links" aria-hidden="true"></svg>
             <div class="mm-side left">${leftHtml}</div>
             <div class="mm-center${mmUi.edit && mmUi.selected === 'root' ? ' is-selected' : ''}" ${centerAttrs}>
@@ -3467,16 +3466,15 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
               ${themeHtml}
             </div>
             <div class="mm-side right">${rightHtml}</div>
-          </div>
+          </div></div>
         </section>
-        <div style="display:flex; justify-content:flex-start; padding:12px 0;"><button class="btn btn-secondary" onclick="switchMode('review')">← 返回文章審視</button></div>
       `;
     }
 
     function mmAutosize(el) {
       el.style.height = 'auto';
       el.style.height = el.scrollHeight + 'px';
-      drawMindmapLinks();
+      layoutMindmap();
     }
 
     // 依實際版面位置畫出中心 → 各層節點的曲線連結
@@ -3486,7 +3484,8 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
       const svg = canvas.querySelector('.mm-links');
       if (!svg || getComputedStyle(svg).display === 'none') return;
       const cr = canvas.getBoundingClientRect();
-      const box = el => el.getBoundingClientRect();
+      const k = canvas.offsetWidth ? cr.width / canvas.offsetWidth : 1;
+      const box = el => { const r = el.getBoundingClientRect(); return { left: (r.left - cr.left) / k, right: (r.right - cr.left) / k, top: (r.top - cr.top) / k, height: r.height / k }; };
       const curve = (x1, y1, x2, y2, color, width) => {
         const mx = (x1 + x2) / 2;
         return `<path d="M${x1.toFixed(1)} ${y1.toFixed(1)} C${mx.toFixed(1)} ${y1.toFixed(1)}, ${mx.toFixed(1)} ${y2.toFixed(1)}, ${x2.toFixed(1)} ${y2.toFixed(1)}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" />`;
@@ -3495,32 +3494,80 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
         const a = box(fromEl);
         const b = box(toEl);
         const color = getComputedStyle(toEl.closest('.mm-side > .mm-sub') || toEl).getPropertyValue('--seg-bd').trim() || getComputedStyle(toEl).borderTopColor;
-        return curve((left ? a.left : a.right) - cr.left, a.top + a.height / 2 - cr.top, (left ? b.right : b.left) - cr.left, b.top + b.height / 2 - cr.top, color, width);
+        return curve(left ? a.left : a.right, a.top + a.height / 2, left ? b.right : b.left, b.top + b.height / 2, color, width);
       };
       const paths = [];
       const center = canvas.querySelector('.mm-center');
       canvas.querySelectorAll('.mm-side').forEach(side => {
         const left = side.classList.contains('left');
-        side.querySelectorAll(':scope > .mm-sub > .mm-node').forEach(n => paths.push(link(center, n, left, 4)));
+        side.querySelectorAll(':scope > .mm-sub > .mm-nw > .mm-node').forEach(n => paths.push(link(center, n, left, 4)));
         side.querySelectorAll('.mm-sub').forEach(sub => {
-          const parentNode = sub.querySelector(':scope > .mm-node');
+          const parentNode = sub.querySelector(':scope > .mm-nw > .mm-node');
           const width = parentNode.classList.contains('d1') ? 2.5 : 1.8;
-          sub.querySelectorAll(':scope > .mm-children > .mm-sub > .mm-node').forEach(n => paths.push(link(parentNode, n, left, width)));
+          sub.querySelectorAll(':scope > .mm-children > .mm-sub > .mm-nw > .mm-node').forEach(n => paths.push(link(parentNode, n, left, width)));
         });
       });
-      svg.setAttribute('viewBox', `0 0 ${cr.width} ${cr.height}`);
+      svg.setAttribute('viewBox', `0 0 ${canvas.offsetWidth} ${canvas.offsetHeight}`);
       svg.innerHTML = paths.join('');
     }
 
-    const mindmapObserver = typeof ResizeObserver === 'function' ? new ResizeObserver(() => drawMindmapLinks()) : null;
+    // 把整張心智圖縮放到看得到的範圍內（不放大；太小時保留捲動）
+    function fitMindmap() {
+      const board = document.querySelector('#appMain .mm-board');
+      const fit = board && board.querySelector('.mm-fit');
+      const canvas = fit && fit.querySelector('.mm-canvas');
+      if (!canvas) return;
+      const stacked = getComputedStyle(canvas.querySelector('.mm-links')).display === 'none';
+      let k = 1;
+      if (mmUi.zoom === 'fit' && !stacked) {
+        // 以「全部展開」的大小決定縮放，逐層展開時節點大小才不會一直變
+        let fullW = canvas.offsetWidth, fullH = canvas.offsetHeight;
+        if (!mmUi.edit) {
+          const root = getMindmapRoot();
+          mmForceOpen = true;
+          const sideHtml = list => list.map(([c, i]) => mmSubtreeHtml(c, 1, i)).join('');
+          const all = root.children.map((c, i) => [c, i]);
+          const half = Math.ceil(all.length / 2);
+          const probe = document.createElement('div');
+          probe.className = 'mm-measure';
+          probe.innerHTML = `<div class="mm-canvas"><svg class="mm-links"></svg><div class="mm-side left">${sideHtml(all.slice(half))}</div>${canvas.querySelector('.mm-center').outerHTML}<div class="mm-side right">${sideHtml(all.slice(0, half))}</div></div>`;
+          mmForceOpen = false;
+          board.appendChild(probe);
+          const pc = probe.firstElementChild;
+          fullW = Math.max(fullW, pc.offsetWidth);
+          fullH = Math.max(fullH, pc.offsetHeight);
+          probe.remove();
+        }
+        const cs = getComputedStyle(board);
+        const availW = board.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+        const availH = window.innerHeight - board.getBoundingClientRect().top - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - 20;
+        k = Math.min(1, availW / fullW, Math.max(availH, 260) / fullH);
+        k = Math.max(k, 0.4);
+      }
+      canvas.style.transform = k < 1 ? `scale(${k})` : '';
+      fit.style.width = k < 1 ? `${Math.ceil(canvas.offsetWidth * k)}px` : '';
+      fit.style.height = k < 1 ? `${Math.ceil(canvas.offsetHeight * k)}px` : '';
+    }
+
+    function layoutMindmap() {
+      fitMindmap();
+      drawMindmapLinks();
+    }
+
+    function toggleMindmapZoom() {
+      mmUi.zoom = mmUi.zoom === 'fit' ? 'full' : 'fit';
+      render();
+    }
+
+    const mindmapObserver = typeof ResizeObserver === 'function' ? new ResizeObserver(() => layoutMindmap()) : null;
 
     function setupMindmapLinks() {
       const canvas = document.querySelector('#appMain .mm-canvas');
       if (mindmapObserver) mindmapObserver.disconnect();
       if (!canvas) return;
-      drawMindmapLinks();
-      if (mindmapObserver) mindmapObserver.observe(canvas);
-      if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawMindmapLinks);
+      layoutMindmap();
+      if (mindmapObserver) { mindmapObserver.observe(canvas); mindmapObserver.observe(canvas.closest('.mm-board')); }
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(layoutMindmap);
       const input = document.getElementById('mmInput');
       if (input) {
         input.focus({ preventScroll: true });
@@ -3533,7 +3580,7 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
       }
     }
 
-    window.addEventListener('resize', drawMindmapLinks);
+    window.addEventListener('resize', layoutMindmap);
 
     function toggleMindmapNode(id) {
       state.mindmap.hidden[id] = !state.mindmap.hidden[id];
@@ -3548,8 +3595,33 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
       render();
     }
 
-    function toggleMindmapLeaves() {
-      state.mindmap.leaves = !state.mindmap.leaves;
+    function setMindmapLevel(level) {
+      const maxDepth = Math.max(1, mmTreeDepth(getMindmapRoot()));
+      state.mindmap.level = Math.max(0, Math.min(level, maxDepth));
+      state.mindmap.open = {};
+      saveState(true);
+      render();
+    }
+
+    // 目前實際展開到的最深層（含個別展開的分支）
+    function mmVisibleDepth(node, depth) {
+      if (!node.children.length || !mmIsOpen(node, depth) || state.mindmap.hidden[node.id] === true) return depth;
+      return Math.max(...node.children.map(c => mmVisibleDepth(c, depth + 1)));
+    }
+
+    function stepMindmapLevel(delta) {
+      const root = getMindmapRoot();
+      const maxDepth = Math.max(1, mmTreeDepth(root));
+      const current = Object.keys(state.mindmap.open).length
+        ? (delta > 0 ? Math.min(state.mindmap.level, maxDepth) : mmVisibleDepth(root, 0))
+        : Math.min(state.mindmap.level, maxDepth);
+      setMindmapLevel(current + delta);
+    }
+
+    function toggleMindmapBranch(id, depth) {
+      const found = mmFind(getMindmapRoot(), id);
+      if (!found || !found.node) return;
+      state.mindmap.open[id] = !mmIsOpen(found.node, depth);
       saveState(true);
       render();
     }
@@ -3562,7 +3634,7 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
 
     function ensureReviewEntry(segKey) {
       if (!state.review[segKey]) {
-        state.review[segKey] = { hidden: false, flagged: false, note: '' };
+        state.review[segKey] = { hidden: false };
       }
       return state.review[segKey];
     }
@@ -3574,26 +3646,13 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
       render();
     }
 
-    function toggleReviewFlag(segKey) {
-      const entry = ensureReviewEntry(segKey);
-      entry.flagged = !entry.flagged;
-      saveState();
-      render();
-    }
-
-    function updateReviewNote(segKey, value) {
-      const entry = ensureReviewEntry(segKey);
-      entry.note = value;
-      saveState();
-    }
-
     function restoreAllReviewVisibility() {
       Object.keys(state.review).forEach(k => {
         if (state.review[k]) state.review[k].hidden = false;
       });
       saveState();
       render();
-      showToast('已恢復所有意義段顯示（保留已記錄的疑點）');
+      showToast('已恢復所有意義段顯示');
     }
 
     /* ==========================================================================
@@ -3657,7 +3716,7 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
       openModal({
         title: '課堂紀錄備份（匯出 / 匯入 JSON）',
         bodyHtml: `
-          <p style="margin:0; font-size:0.94rem; color:var(--text-secondary);">「課堂紀錄」包含課文設定、自然段摘要、各組分類、全班共識與文章審視疑點，可跨堂課或跨裝置還原。<br>若只想把這一課的設定分享給其他老師，請到「課文設定」使用「匯出課文設定」。</p>
+          <p style="margin:0; font-size:0.94rem; color:var(--text-secondary);">「課堂紀錄」包含課文設定、自然段摘要、各組分類、全班共識與心智圖狀態，可跨堂課或跨裝置還原。<br>若只想把這一課的設定分享給其他老師，請到「課文設定」使用「匯出課文設定」。</p>
           <div style="display:flex; gap:12px; flex-wrap:wrap; margin-top:6px;">
             <button class="btn btn-primary" style="flex:1;" onclick="exportJsonBackup()">匯出課堂紀錄 (.json)</button>
             <button class="btn btn-secondary" style="flex:1;" onclick="triggerImportJson()">匯入課堂紀錄 (.json)</button>
@@ -3843,7 +3902,7 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
         title: '重置整堂課資料',
         bodyHtml: `
           <p style="margin:0; color:#f4b3b3; font-weight:700;">警告：此操作將清除本堂課的所有紀錄！</p>
-          <p style="margin:0; font-size:0.94rem; color:var(--text-secondary);">包含：心智圖顯示狀態、摘要顯示狀態與修改過的摘要、所有小組分類、全班共識以及文章審視疑點，全部將恢復為初始狀態（「課文設定」會保留）。建議重置前可先「匯出」備份。</p>
+          <p style="margin:0; font-size:0.94rem; color:var(--text-secondary);">包含：心智圖顯示狀態、摘要顯示狀態與修改過的摘要、所有小組分類、全班共識以及文章審視的隱藏狀態，全部將恢復為初始狀態（「課文設定」會保留）。建議重置前可先「匯出」備份。</p>
         `,
         footerHtml: `
           <button class="btn btn-secondary" onclick="closeModal()">取消</button>
