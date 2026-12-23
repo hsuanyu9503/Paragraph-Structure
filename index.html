@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>段落結構教學｜國文意義段互動教學</title>
+  <title>讀懂文章結構</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%23121d2f'/%3E%3Cg fill='none' stroke='%23d4a359' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' transform='translate(3 3) scale(.75)'%3E%3Crect x='9' y='2' width='6' height='6' rx='1'/%3E%3Crect x='16' y='16' width='6' height='6' rx='1'/%3E%3Crect x='2' y='16' width='6' height='6' rx='1'/%3E%3Cpath d='M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3'/%3E%3Cpath d='M12 12V8'/%3E%3C/g%3E%3C/svg%3E" />
   <!-- Embedded unmodified Iansui font: https://github.com/ButTaiwan/iansui
 ﻿Copyright 2025 The Iansui Project Authors (https://github.com/ButTaiwan/iansui).
 
@@ -1666,12 +1667,11 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
     <div class="brand">
       <div class="brand-icon" aria-hidden="true">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"></path>
-          <path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"></path>
+          <rect x="9" y="2" width="6" height="6" rx="1"></rect><rect x="16" y="16" width="6" height="6" rx="1"></rect><rect x="2" y="16" width="6" height="6" rx="1"></rect><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3"></path><path d="M12 12V8"></path>
         </svg>
       </div>
       <div class="brand-text">
-        <h1>段落結構教學</h1>
+        <h1>讀懂文章結構</h1>
         <p id="brandSubtitle">國文自然段・意義段</p>
       </div>
     </div>
@@ -2175,7 +2175,7 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
       state.activeMode = normalizeMode(state.activeMode);
       if (state.activeMode !== 'mindmap') { mmUi.edit = false; mmUi.editing = null; }
       const lessonTitle = state.lesson.title.trim();
-      document.title = lessonTitle ? `〈${lessonTitle}〉｜段落結構教學` : '段落結構教學｜國文意義段互動教學';
+      document.title = lessonTitle ? `〈${lessonTitle}〉｜讀懂文章結構` : '讀懂文章結構';
       document.getElementById('brandSubtitle').textContent = lessonTitle ? `〈${lessonTitle}〉` : '國文自然段・意義段';
       document.body.classList.toggle('case-active', state.activeMode === 'cover');
       // 更新頂部導覽列 active 狀態
@@ -3678,7 +3678,7 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
     async function exportJsonBackup() {
       const text = JSON.stringify(state, null, 2);
       const dateStr = new Date().toISOString().slice(0, 10);
-      const filename = `段落結構教學_${safeFileName(state.lesson.title) || '課堂'}_課堂紀錄_${dateStr}.json`;
+      const filename = `讀懂文章結構_${safeFileName(state.lesson.title) || '課堂'}_課堂紀錄_${dateStr}.json`;
       const result = await deliverJsonFile(filename, text);
       if (result !== 'failed' && result !== 'declined') closeModal();
       reportDelivery(result, '課堂紀錄', filename, text);
