@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>讀懂文章結構</title>
+  <title>Paragraph Structure</title>
   <link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png">
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="manifest" href="manifest.webmanifest">
-  <meta name="apple-mobile-web-app-title" content="讀懂文章結構">
+  <meta name="apple-mobile-web-app-title" content="Paragraph Structure">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -2214,7 +2214,7 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
       state.activeMode = normalizeMode(state.activeMode);
       if (state.activeMode !== 'mindmap') { mmUi.edit = false; mmUi.editing = null; }
       const lessonTitle = state.lesson.title.trim();
-      document.title = '讀懂文章結構';
+      document.title = 'Paragraph Structure';
       document.getElementById('brandSubtitle').textContent = lessonTitle ? `〈${lessonTitle}〉` : '國文自然段・意義段';
       document.body.classList.toggle('case-active', state.activeMode === 'cover' && !homeView);
       document.body.classList.toggle('home-active', homeView);

@@ -1,6 +1,6 @@
 {
-  "name": "讀懂文章結構",
-  "short_name": "讀懂文章結構",
+  "name": "Paragraph Structure",
+  "short_name": "Paragraph Structure",
   "description": "國文自然段、意義段的互動教學",
   "start_url": "./",
   "scope": "./",
