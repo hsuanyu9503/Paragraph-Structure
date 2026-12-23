@@ -1528,6 +1528,25 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     }
 
     /* 課文設定（公版設定編輯器） */
+    /* 教材庫與課文全文 */
+    .lib-list { display:flex; flex-direction:column; gap:8px; }
+    .lib-row { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; padding:10px 12px; border:1px solid var(--border-subtle); border-radius:var(--radius-sm); background:var(--bg-base); }
+    .lib-row.is-current { border-color:var(--accent-gold-border); background:rgba(212,163,89,0.08); }
+    .lib-main { min-width:0; display:flex; flex-direction:column; gap:3px; }
+    .lib-title { font-weight:800; font-size:1.02rem; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+    .lib-meta { font-size:.82rem; color:var(--text-secondary); }
+    .lib-actions { display:flex; gap:6px; flex-wrap:wrap; }
+    .btn[disabled] { opacity:.5; pointer-events:none; }
+    .pdf-viewer { position:fixed; inset:0; z-index:150; display:flex; flex-direction:column; background:rgba(7,12,20,0.97); }
+    .pdf-viewer[hidden] { display:none; }
+    .pdf-bar { display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding:10px 16px; background:var(--bg-deep); border-bottom:1px solid var(--border-strong); }
+    .pdf-bar strong { margin-right:auto; font-size:1.05rem; color:var(--accent-gold); }
+    .pdf-bar .info { font-size:.9rem; color:var(--text-secondary); min-width:96px; text-align:center; }
+    .pdf-scroll { flex:1; min-height:0; overflow:auto; padding:24px; display:flex; flex-direction:column; align-items:center; gap:16px; }
+    .pdf-page { position:relative; flex-shrink:0; background:#fff; box-shadow:var(--shadow-md); }
+    .pdf-page canvas { display:block; width:100%; height:100%; }
+    .pdf-msg { margin:auto; max-width:520px; text-align:center; line-height:1.7; color:var(--text-secondary); font-size:1.05rem; }
+
     .modal-dialog.wide { max-width: 920px; }
     .modal-dialog.wide .modal-body { max-height: min(70vh, 760px); overflow-y: auto; }
     .setup-section { display: flex; flex-direction: column; gap: 10px; padding: 14px; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background: rgba(12, 20, 33, 0.35); }
@@ -1698,6 +1717,14 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
         <span class="save-dot"></span>
         <span id="saveStatusText">已就緒</span>
       </div>
+      <button class="tool-btn" onclick="openLibraryModal()" title="管理多課教材、匯入課文 PDF、Google 雲端同步">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+        教材庫
+      </button>
+      <button class="tool-btn" onclick="openPdfViewer()" title="顯示這一課的課文 PDF">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="8" y1="13" x2="16" y2="13"></line><line x1="8" y1="17" x2="16" y2="17"></line></svg>
+        課文全文
+      </button>
       <button class="tool-btn highlight" onclick="openSetupModal()" title="設定課名、自然段摘要、參考答案與各階段文字">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
         課文設定
@@ -1740,6 +1767,20 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
 
   <!-- 隱藏的 JSON 匯入檔案選擇器 -->
   <input type="file" id="importFileInput" accept=".json,application/json" style="display:none" onchange="handleImportFile(event)" />
+  <input type="file" id="pdfFileInput" accept="application/pdf,.pdf" style="display:none" onchange="handlePdfImport(event)" />
+  <div class="pdf-viewer" id="pdfViewer" hidden>
+    <div class="pdf-bar">
+      <strong id="pdfTitle">課文全文</strong>
+      <button class="btn btn-secondary btn-sm" onclick="pdfGoTo(-1)" title="上一頁（←）">上一頁</button>
+      <span class="info" id="pdfPageInfo"></span>
+      <button class="btn btn-secondary btn-sm" onclick="pdfGoTo(1)" title="下一頁（→）">下一頁</button>
+      <button class="btn btn-secondary btn-sm" onclick="pdfZoom(1/1.2)" title="縮小">－</button>
+      <button class="btn btn-secondary btn-sm" onclick="pdfZoom(0)" title="符合寬度">符合寬度</button>
+      <button class="btn btn-secondary btn-sm" onclick="pdfZoom(1.2)" title="放大">＋</button>
+      <button class="btn btn-primary btn-sm" onclick="closePdfViewer()" title="關閉（Esc）">關閉</button>
+    </div>
+    <div class="pdf-scroll" id="pdfScroll" onscroll="updatePdfPageInfo()"></div>
+  </div>
   <input type="file" id="coverImageInput" accept="image/*" style="display:none" onchange="handleCoverImage(event)" />
 
   <!-- 輕量提示 Toast -->
@@ -1855,9 +1896,10 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
     /* ==========================================================================
        2. 狀態初始化與 localStorage 管理
        ========================================================================== */
-    function createInitialState(lesson = SAMPLE_LESSON) {
+    function createInitialState(lesson = SAMPLE_LESSON, lessonId = '') {
       lesson = cloneData(lesson);
       return {
+        lessonId: LESSON_ID_RE.test(lessonId) ? lessonId : JSON.stringify(lesson) === JSON.stringify(SAMPLE_LESSON) ? SAMPLE_LESSON_ID : newLibId('L'),
         lesson,
         activeMode: 'cover',
         reviewSource: null,
@@ -1887,6 +1929,26 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
        00 課文封面（課名、作者／出處、可置入封面圖片）
        ========================================================================== */
     const MODES = ['cover', 'reveal', 'regroup', 'compare', 'review', 'mindmap'];
+    // 教材庫、課文 PDF 與 Google 雲端同步（需在讀取存檔之前宣告）
+    const LIB_DB_NAME = 'read_structure_library';
+    const PDFJS_BASE = 'vendor/pdfjs/';
+    const GOOGLE_CLIENT_ID = ''; // 可填入固定的 OAuth 用戶端 ID；留空則在教材庫中設定
+    const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
+    const DRIVE_API = 'https://www.googleapis.com/drive/v3';
+    const DRIVE_UPLOAD = 'https://www.googleapis.com/upload/drive/v3';
+    const DRIVE_FOLDER_NAME = '讀懂文章結構';
+    const DRIVE_LIBRARY_NAME = 'library.json';
+    const PDF_ID_RE = /^P[a-z0-9]{4,40}$/;
+    const LESSON_ID_RE = /^L[a-z0-9]{4,40}$/;
+    const SAMPLE_LESSON_ID = 'Lsample'; // 預設範例課固定編號，未修改前不會同步到雲端
+    let libDbPromise = null;
+    let libSaveTimer = null;
+    let libLastSig = '';
+    let pdfImportTarget = '';
+    let libraryModalOpen = false;
+    let pdfjsPromise = null;
+    const pdfView = { doc: null, pdfId: '', pages: [], scale: 1, fit: true, current: 1, observer: null };
+    const gsync = { token: null, expires: 0, busy: false, status: '', lastSync: Number((() => { try { return localStorage.getItem('rs_last_sync'); } catch (e) { return 0; } })()) || 0, tokenClient: null, gisPromise: null };
     const COVER_IMAGE_RE = /^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/;
     // 心智圖常數與編輯狀態需在讀取存檔（loadState）之前宣告
     const MM_MAX_DEPTH = 6;
@@ -2018,7 +2080,7 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
           return createInitialState();
         }
         if (parsed.lesson.summaries.length !== parsed.paragraphs.length) {
-          return createInitialState(parsed.lesson);
+          return createInitialState(parsed.lesson, parsed.lessonId);
         }
       }
       if (isLegacy) parsed.paragraphs.forEach((p, idx) => {
@@ -2038,6 +2100,7 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
       parsed.mindmap = normalizeMindmap(parsed.mindmap);
       if (!['reference', 'consensus'].includes(parsed.reviewSource)) parsed.reviewSource = null;
       parsed.activeMode = normalizeMode(parsed.activeMode);
+      if (!LESSON_ID_RE.test(parsed.lessonId || '')) parsed.lessonId = newLibId('L');
       return parsed;
     }
 
@@ -2075,7 +2138,9 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
         reference: { cuts, labels },
         guidingQuestion: str(raw.guidingQuestion, DEFAULT_GUIDING_QUESTION),
         theme: str(raw.theme),
-        mindmap: validateMindmapData(raw.mindmap)
+        mindmap: validateMindmapData(raw.mindmap),
+        pdfId: typeof raw.pdfId === 'string' && PDF_ID_RE.test(raw.pdfId) ? raw.pdfId : '',
+        pdfName: typeof raw.pdfId === 'string' && PDF_ID_RE.test(raw.pdfId) ? str(raw.pdfName).slice(0, 200) : ''
       };
     }
 
@@ -2093,6 +2158,7 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
     function saveState(silent = false) {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        scheduleLibrarySave();
         const now = new Date();
         const hh = String(now.getHours()).padStart(2, '0');
         const mm = String(now.getMinutes()).padStart(2, '0');
@@ -2158,6 +2224,7 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
       document.getElementById('modalBackdrop').classList.remove('open');
       document.querySelector('#modalBackdrop .modal-dialog').classList.remove('wide');
       setupDraft = null;
+      libraryModalOpen = false;
     }
 
     document.getElementById('modalBackdrop').addEventListener('click', closeModal);
@@ -3804,7 +3871,7 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
     }
 
     function executeResetAll() {
-      state = createInitialState(state.lesson);
+      state = createInitialState(state.lesson, state.lessonId);
       saveState();
       render();
       closeModal();
@@ -3840,7 +3907,9 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
         subtitle: d.subtitle.trim(),
         coverImage: d.coverImage,
         theme: d.theme.trim(),
-        mindmap: d.mindmap
+        mindmap: d.mindmap,
+        pdfId: state.lesson.pdfId,
+        pdfName: state.lesson.pdfName
       });
     }
 
@@ -4069,7 +4138,7 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
       const oldLesson = state.lesson;
       if (lesson.summaries.length !== paraCount()) {
         // 段數改變：舊的切分紀錄已無法對應，重新建立課堂
-        state = createInitialState(lesson);
+        state = createInitialState(lesson, state.lessonId);
         state.activeMode = 'cover';
       } else {
         // 段數相同：只更新設定中有變動的摘要，保留課堂中老師臨時修改過的內容與各組紀錄
@@ -4085,10 +4154,669 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
     }
 
     /* ==========================================================================
+       12. 教材庫（多課管理，存在瀏覽器 IndexedDB）
+       每一課存成一筆：{ id, title, updatedAt, deleted, sig, state }，state 為該課完整課堂資料
+       課文 PDF 另存在 pdfs：{ id, name, size, data(ArrayBuffer), updatedAt }
+       ========================================================================== */
+    function newLibId(prefix) {
+      return prefix + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    }
+
+    function sigOf(s) {
+      // 只比對內容，不含目前頁面、分頁等介面狀態
+      const { activeMode, activeTabId, reviewSource, mindmap, ...rest } = s;
+      return JSON.stringify(rest);
+    }
+
+    function libDb() {
+      if (!libDbPromise) {
+        libDbPromise = new Promise((resolve, reject) => {
+          if (!window.indexedDB) { reject(new Error('no-idb')); return; }
+          const req = indexedDB.open(LIB_DB_NAME, 1);
+          req.onupgradeneeded = () => {
+            const db = req.result;
+            if (!db.objectStoreNames.contains('lessons')) db.createObjectStore('lessons', { keyPath: 'id' });
+            if (!db.objectStoreNames.contains('pdfs')) db.createObjectStore('pdfs', { keyPath: 'id' });
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+        libDbPromise.catch(() => {});
+      }
+      return libDbPromise;
+    }
+
+    function idbRequest(req) {
+      return new Promise((resolve, reject) => {
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function libGetAll(store) {
+      const db = await libDb();
+      return idbRequest(db.transaction(store).objectStore(store).getAll());
+    }
+
+    async function libGet(store, id) {
+      const db = await libDb();
+      return idbRequest(db.transaction(store).objectStore(store).get(id));
+    }
+
+    async function libWrite(store, fn) {
+      const db = await libDb();
+      const tx = db.transaction(store, 'readwrite');
+      fn(tx.objectStore(store));
+      return new Promise((resolve, reject) => {
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+        tx.onabort = () => reject(tx.error || new Error('abort'));
+      });
+    }
+
+    const libPut = (store, value) => libWrite(store, os => os.put(value));
+    const libDelete = (store, id) => libWrite(store, os => os.delete(id));
+
+    function scheduleLibrarySave() {
+      clearTimeout(libSaveTimer);
+      libSaveTimer = setTimeout(() => { saveCurrentToLibrary().catch(() => {}); }, 600);
+    }
+
+    // 把目前這一課存進教材庫；內容沒變就不更新時間，避免同步時誤判為較新
+    async function saveCurrentToLibrary(force = false) {
+      clearTimeout(libSaveTimer);
+      if (!state.lessonId) return;
+      const sig = sigOf(state);
+      if (!force && sig === libLastSig) return;
+      libLastSig = sig;
+      await libPut('lessons', { id: state.lessonId, title: state.lesson.title, updatedAt: isPristineSample(state, sig) ? 0 : Date.now(), deleted: false, sig, state: cloneData(state) });
+    }
+
+    // 還沒動過的預設範例課：更新時間記為 0，不上傳雲端，也不會蓋掉其他電腦上的版本
+    function isPristineSample(s, sig = sigOf(s)) {
+      return s.lessonId === SAMPLE_LESSON_ID && sig === sigOf(createInitialState(SAMPLE_LESSON, SAMPLE_LESSON_ID));
+    }
+
+    async function ensureLibraryEntry() {
+      try {
+        const entry = await libGet('lessons', state.lessonId);
+        const sig = sigOf(state);
+        if (!entry || entry.deleted || entry.sig !== sig) {
+          await saveCurrentToLibrary(true);
+        } else {
+          libLastSig = sig;
+        }
+      } catch (e) { /* 瀏覽器不支援 IndexedDB 時，教材庫功能停用，其餘照常 */ }
+    }
+
+    function loadStateFromEntry(entry) {
+      const next = entry.state ? migrateState(cloneData(entry.state)) : createInitialState(BLANK_LESSON, entry.id);
+      next.lessonId = entry.id;
+      return next;
+    }
+
+    function switchToState(next, message) {
+      state = next;
+      libLastSig = sigOf(state);
+      saveState(true);
+      render();
+      if (message) showToast(message);
+    }
+
+    async function openLibraryLesson(id) {
+      try {
+        await saveCurrentToLibrary();
+        const entry = await libGet('lessons', id);
+        if (!entry || entry.deleted) { showToast('找不到這一課'); return; }
+        closeModal();
+        switchToState(loadStateFromEntry(entry), `已開啟「${entry.title || '未命名課文'}」`);
+      } catch (e) {
+        showToast('開啟失敗，請再試一次');
+      }
+    }
+
+    async function createLibraryLesson() {
+      try { await saveCurrentToLibrary(); } catch (e) { /* 仍可建立新課 */ }
+      closeModal();
+      switchToState(createInitialState(BLANK_LESSON), '已新增一課，請填寫課文設定');
+      saveCurrentToLibrary(true).catch(() => {});
+      openSetupModal();
+    }
+
+    function confirmDeleteLibraryLesson(id, title) {
+      openModal({
+        title: '刪除這一課',
+        bodyHtml: `<p style="margin:0;">確定要從教材庫刪除「<strong>${escapeHtml(title || '未命名課文')}</strong>」嗎？<br><span style="color:var(--text-secondary); font-size:0.9rem;">這一課的課文設定、課堂紀錄與這台電腦上的 PDF 都會刪除；已同步到 Google 雲端的 PDF 檔案不會自動刪除。</span></p>`,
+        footerHtml: `
+          <button class="btn btn-secondary" onclick="openLibraryModal()">取消</button>
+          <button class="btn btn-danger" onclick="executeDeleteLibraryLesson('${id}')">確定刪除</button>
+        `
+      });
+    }
+
+    async function executeDeleteLibraryLesson(id) {
+      try {
+        const entry = await libGet('lessons', id);
+        const pdfId = entry && entry.state && entry.state.lesson ? entry.state.lesson.pdfId : '';
+        await libPut('lessons', { id, title: entry ? entry.title : '', updatedAt: Date.now(), deleted: true, sig: '', state: null });
+        if (pdfId) await removePdfIfUnused(pdfId);
+        if (id === state.lessonId) {
+          const others = (await libGetAll('lessons')).filter(e => !e.deleted).sort((a, b) => b.updatedAt - a.updatedAt);
+          switchToState(others.length ? loadStateFromEntry(others[0]) : createInitialState(SAMPLE_LESSON));
+          await saveCurrentToLibrary(true);
+        }
+        showToast('已刪除');
+        openLibraryModal();
+      } catch (e) {
+        showToast('刪除失敗，請再試一次');
+      }
+    }
+
+    async function removePdfIfUnused(pdfId) {
+      const lessons = await libGetAll('lessons');
+      const used = lessons.some(e => !e.deleted && e.state && e.state.lesson && e.state.lesson.pdfId === pdfId) || state.lesson.pdfId === pdfId;
+      if (!used) await libDelete('pdfs', pdfId);
+    }
+
+    /* ---------- 匯入課文 PDF ---------- */
+    function pickLessonPdf(lessonId) {
+      pdfImportTarget = lessonId || state.lessonId;
+      const input = document.getElementById('pdfFileInput');
+      input.value = '';
+      input.click();
+    }
+
+    async function handlePdfImport(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      if (file.type !== 'application/pdf' && !/\.pdf$/i.test(file.name)) { showToast('請選擇 PDF 檔'); return; }
+      if (file.size > 60 * 1024 * 1024) { showToast('PDF 超過 60 MB，請先壓縮再匯入'); return; }
+      const target = pdfImportTarget || state.lessonId;
+      try {
+        const data = await file.arrayBuffer();
+        const pdfId = newLibId('P');
+        await libPut('pdfs', { id: pdfId, name: file.name, size: file.size, data, updatedAt: Date.now() });
+        let oldPdf = '';
+        if (target === state.lessonId) {
+          oldPdf = state.lesson.pdfId;
+          state.lesson.pdfId = pdfId;
+          state.lesson.pdfName = file.name;
+          saveState();
+          await saveCurrentToLibrary();
+        } else {
+          const entry = await libGet('lessons', target);
+          if (!entry || !entry.state) throw new Error('no-entry');
+          oldPdf = entry.state.lesson.pdfId;
+          entry.state.lesson.pdfId = pdfId;
+          entry.state.lesson.pdfName = file.name;
+          entry.sig = sigOf(entry.state);
+          entry.updatedAt = Date.now();
+          await libPut('lessons', entry);
+        }
+        if (oldPdf && oldPdf !== pdfId) await removePdfIfUnused(oldPdf);
+        showToast(`已匯入課文 PDF：${file.name}`);
+        if (libraryModalOpen) renderLibraryBody();
+        else if (target === state.lessonId) openPdfViewer();
+      } catch (e) {
+        showToast('匯入 PDF 失敗（瀏覽器儲存空間可能不足）');
+      }
+    }
+
+    /* ---------- 教材庫視窗 ---------- */
+    function openLibraryModal() {
+      openModal({
+        title: '教材庫',
+        bodyHtml: '<p class="setup-hint">讀取中…</p>',
+        footerHtml: `<button class="btn btn-secondary" onclick="closeModal()">關閉</button>`
+      });
+      document.querySelector('#modalBackdrop .modal-dialog').classList.add('wide');
+      libraryModalOpen = true;
+      if (googleSyncSupported() && googleClientId()) loadGis().catch(() => {});
+      renderLibraryBody();
+    }
+
+    async function renderLibraryBody() {
+      if (!libraryModalOpen) return;
+      const body = document.getElementById('modalBody');
+      let lessons = [];
+      let pdfIds = new Set();
+      try {
+        await saveCurrentToLibrary();
+        lessons = (await libGetAll('lessons')).filter(e => !e.deleted && e.state);
+        pdfIds = new Set((await libGetAll('pdfs')).map(p => p.id));
+      } catch (e) {
+        body.innerHTML = '<div class="setup-warn">這個瀏覽器無法使用教材庫（IndexedDB 無法使用，例如無痕模式）。仍可用「匯出/匯入」保存資料。</div>';
+        return;
+      }
+      if (!libraryModalOpen) return;
+      lessons.sort((a, b) => b.updatedAt - a.updatedAt);
+      const fmt = ts => new Date(ts).toLocaleString('zh-TW', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+      const rows = lessons.map(e => {
+        const l = e.state.lesson;
+        const current = e.id === state.lessonId;
+        const hasPdf = l.pdfId && pdfIds.has(l.pdfId);
+        const pdfText = !l.pdfId ? '尚無課文 PDF' : hasPdf ? `PDF：${escapeHtml(l.pdfName || '課文.pdf')}` : 'PDF 尚未同步到這台電腦';
+        return `
+          <div class="lib-row ${current ? 'is-current' : ''}">
+            <div class="lib-main">
+              <div class="lib-title">${escapeHtml(l.title || '未命名課文')} ${current ? '<span class="badge badge-gold">上課中</span>' : ''}</div>
+              <div class="lib-meta">${l.summaries.length} 段・${pdfText}・更新於 ${fmt(e.updatedAt)}</div>
+            </div>
+            <div class="lib-actions">
+              ${current ? '' : `<button class="btn btn-primary btn-sm" onclick="openLibraryLesson('${e.id}')">開啟</button>`}
+              <button class="btn btn-secondary btn-sm" onclick="pickLessonPdf('${e.id}')">${l.pdfId ? '更換 PDF' : '匯入 PDF'}</button>
+              <button class="btn btn-danger btn-sm" onclick="confirmDeleteLibraryLesson('${e.id}', '${escapeHtml((l.title || '').replace(/['\\]/g, ''))}')">刪除</button>
+            </div>
+          </div>`;
+      }).join('');
+      body.innerHTML = `
+        <div class="setup-section">
+          <h4><span style="display:flex; align-items:center; gap:8px;">我的課文 <span class="badge badge-gold">共 ${lessons.length} 課</span></span>
+            <button class="btn btn-primary btn-sm" onclick="createLibraryLesson()">${SVG_ICONS.plus} 新增一課</button>
+          </h4>
+          <p class="setup-hint">每一課會各自保存課文設定、課堂紀錄與課文 PDF；切換課文前會自動儲存目前這一課。上課時按頂部的「課文全文」即可顯示 PDF。</p>
+          <div class="lib-list">${rows || '<p class="setup-hint">教材庫是空的。</p>'}</div>
+        </div>
+        ${renderGoogleSyncSection()}
+      `;
+    }
+
+    /* ==========================================================================
+       13. 課文全文（以 PDF.js 顯示 PDF 原頁面）
+       ========================================================================== */
+    function loadScript(src) {
+      return new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = src;
+        s.onload = () => resolve();
+        s.onerror = () => reject(new Error('load ' + src));
+        document.head.appendChild(s);
+      });
+    }
+
+    function loadPdfJs() {
+      if (!pdfjsPromise) {
+        pdfjsPromise = (async () => {
+          await loadScript(PDFJS_BASE + 'pdf.min.js');
+          // 先載入 worker 程式，讓 PDF.js 在主執行緒解析（分享連結中不允許跨網域 Worker）
+          await loadScript(PDFJS_BASE + 'pdf.worker.min.js');
+          window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_BASE + 'pdf.worker.min.js';
+          return window.pdfjsLib;
+        })();
+        pdfjsPromise.catch(() => { pdfjsPromise = null; });
+      }
+      return pdfjsPromise;
+    }
+
+    function pdfMessage(html) {
+      document.getElementById('pdfScroll').innerHTML = `<div class="pdf-msg">${html}</div>`;
+      document.getElementById('pdfPageInfo').textContent = '';
+    }
+
+    async function openPdfViewer() {
+      const pdfId = state.lesson.pdfId;
+      if (!pdfId) {
+        openModal({
+          title: '課文全文',
+          bodyHtml: '<p style="margin:0;">這一課還沒有課文 PDF。<br><span style="color:var(--text-secondary); font-size:0.9rem;">匯入後，上課時隨時可以按「課文全文」顯示課本頁面。</span></p>',
+          footerHtml: `<button class="btn btn-secondary" onclick="closeModal()">關閉</button><button class="btn btn-primary" onclick="closeModal(); pickLessonPdf()">匯入課文 PDF</button>`
+        });
+        return;
+      }
+      const viewer = document.getElementById('pdfViewer');
+      viewer.hidden = false;
+      document.getElementById('pdfTitle').textContent = `〈${state.lesson.title || '未命名課文'}〉課文全文`;
+      if (pdfView.pdfId === pdfId && pdfView.doc) { layoutPdfPages(); return; }
+      pdfMessage('載入中…');
+      try {
+        const rec = await libGet('pdfs', pdfId);
+        if (!rec) {
+          pdfMessage('這台電腦上沒有這一課的 PDF（可能是在其他電腦匯入的）。<br>請在「教材庫」同步 Google 雲端，或重新匯入。<br><br><button class="btn btn-primary" onclick="pickLessonPdf()">重新匯入 PDF</button>');
+          return;
+        }
+        const lib = await loadPdfJs();
+        if (pdfView.doc) { pdfView.doc.destroy(); pdfView.doc = null; }
+        pdfView.doc = await lib.getDocument({ data: new Uint8Array(rec.data.slice(0)), cMapUrl: PDFJS_BASE + 'cmaps/', cMapPacked: true, standardFontDataUrl: PDFJS_BASE + 'standard_fonts/', isEvalSupported: false }).promise;
+        pdfView.pdfId = pdfId;
+        pdfView.fit = true;
+        await layoutPdfPages();
+      } catch (e) {
+        pdfMessage('無法顯示這份 PDF。請確認網路連線（第一次開啟需要下載 PDF 顯示元件），或換一份 PDF。');
+      }
+    }
+
+    function closePdfViewer() {
+      document.getElementById('pdfViewer').hidden = true;
+    }
+
+    async function layoutPdfPages() {
+      const doc = pdfView.doc;
+      if (!doc) return;
+      const scroll = document.getElementById('pdfScroll');
+      if (pdfView.observer) pdfView.observer.disconnect();
+      const pages = [];
+      for (let i = 1; i <= doc.numPages; i++) pages.push(await doc.getPage(i));
+      if (pdfView.fit) {
+        const base = pages[0].getViewport({ scale: 1 });
+        pdfView.scale = Math.max(0.3, Math.min(4, (scroll.clientWidth - 48) / base.width));
+      }
+      scroll.innerHTML = '';
+      pdfView.pages = pages.map((page, i) => {
+        const vp = page.getViewport({ scale: pdfView.scale });
+        const wrap = document.createElement('div');
+        wrap.className = 'pdf-page';
+        wrap.style.width = Math.floor(vp.width) + 'px';
+        wrap.style.height = Math.floor(vp.height) + 'px';
+        wrap.dataset.index = String(i);
+        scroll.appendChild(wrap);
+        return { page, wrap, rendered: false };
+      });
+      pdfView.observer = typeof IntersectionObserver === 'function'
+        ? new IntersectionObserver(entries => entries.forEach(en => { if (en.isIntersecting) renderPdfPage(Number(en.target.dataset.index)); }), { root: scroll, rootMargin: '400px 0px' })
+        : null;
+      pdfView.pages.forEach((p, i) => { if (pdfView.observer) pdfView.observer.observe(p.wrap); else renderPdfPage(i); });
+      updatePdfPageInfo();
+    }
+
+    async function renderPdfPage(i) {
+      const item = pdfView.pages[i];
+      if (!item || item.rendered) return;
+      item.rendered = true;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const vp = item.page.getViewport({ scale: pdfView.scale * dpr });
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.floor(vp.width);
+      canvas.height = Math.floor(vp.height);
+      item.wrap.appendChild(canvas);
+      try {
+        await item.page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
+      } catch (e) { item.rendered = false; }
+    }
+
+    function updatePdfPageInfo() {
+      const scroll = document.getElementById('pdfScroll');
+      if (!pdfView.pages.length) return;
+      const mid = scroll.scrollTop + scroll.clientHeight / 3;
+      let current = 1;
+      pdfView.pages.forEach((p, i) => { if (p.wrap.offsetTop <= mid) current = i + 1; });
+      document.getElementById('pdfPageInfo').textContent = `第 ${current} / ${pdfView.pages.length} 頁`;
+      pdfView.current = current;
+    }
+
+    function pdfGoTo(delta) {
+      const target = pdfView.pages[Math.max(0, Math.min(pdfView.pages.length - 1, (pdfView.current || 1) - 1 + delta))];
+      if (target) document.getElementById('pdfScroll').scrollTo({ top: target.wrap.offsetTop - 16, behavior: 'smooth' });
+    }
+
+    function pdfZoom(factor) {
+      if (!pdfView.doc) return;
+      if (factor === 0) { pdfView.fit = true; }
+      else { pdfView.fit = false; pdfView.scale = Math.max(0.3, Math.min(5, pdfView.scale * factor)); }
+      const keep = pdfView.current || 1;
+      layoutPdfPages().then(() => { const t = pdfView.pages[keep - 1]; if (t) document.getElementById('pdfScroll').scrollTop = t.wrap.offsetTop - 16; });
+    }
+
+    document.addEventListener('keydown', event => {
+      const viewer = document.getElementById('pdfViewer');
+      if (!viewer || viewer.hidden) return;
+      if (event.key === 'Escape') { event.preventDefault(); closePdfViewer(); }
+      else if (event.key === 'ArrowRight' || event.key === 'PageDown') { event.preventDefault(); pdfGoTo(1); }
+      else if (event.key === 'ArrowLeft' || event.key === 'PageUp') { event.preventDefault(); pdfGoTo(-1); }
+    }, true);
+
+    /* ==========================================================================
+       14. Google 雲端同步（只在 GitHub Pages 等自己的網址可用）
+       檔案存在使用者雲端硬碟的「讀懂文章結構」資料夾：library.json（各課資料）＋ 各課 PDF
+       權限只用 drive.file：網頁只能存取它自己建立的檔案
+       ========================================================================== */
+    function googleSyncSupported() {
+      if (inArtifactHost) return false;
+      return location.protocol === 'https:' || ['localhost', '127.0.0.1'].includes(location.hostname);
+    }
+
+    function googleClientId() {
+      try { return (localStorage.getItem('rs_google_client_id') || GOOGLE_CLIENT_ID).trim(); } catch (e) { return GOOGLE_CLIENT_ID; }
+    }
+
+    function saveGoogleClientId() {
+      const el = document.getElementById('googleClientIdInput');
+      const value = el ? el.value.trim() : '';
+      if (value && !/^[\w.-]+\.apps\.googleusercontent\.com$/.test(value)) { showToast('用戶端 ID 格式不對，應以 .apps.googleusercontent.com 結尾'); return; }
+      try {
+        if (value) localStorage.setItem('rs_google_client_id', value); else localStorage.removeItem('rs_google_client_id');
+      } catch (e) { /* ignore */ }
+      gsync.tokenClient = null;
+      showToast(value ? '已儲存用戶端 ID' : '已清除用戶端 ID');
+      if (value) loadGis().catch(() => {});
+      renderLibraryBody();
+    }
+
+    function loadGis() {
+      if (window.google && window.google.accounts && window.google.accounts.oauth2) return Promise.resolve();
+      if (!gsync.gisPromise) {
+        gsync.gisPromise = loadScript('https://accounts.google.com/gsi/client');
+        gsync.gisPromise.catch(() => { gsync.gisPromise = null; });
+      }
+      return gsync.gisPromise;
+    }
+
+    // 必須在使用者點擊時呼叫（瀏覽器才允許跳出 Google 登入視窗）
+    function requestGoogleToken() {
+      return new Promise((resolve, reject) => {
+        if (!(window.google && window.google.accounts && window.google.accounts.oauth2)) { reject(new Error('gis-not-ready')); return; }
+        if (!gsync.tokenClient) {
+          gsync.tokenClient = window.google.accounts.oauth2.initTokenClient({ client_id: googleClientId(), scope: DRIVE_SCOPE, callback: () => {} });
+        }
+        gsync.tokenClient.callback = resp => {
+          if (!resp || resp.error || !resp.access_token) { reject(new Error((resp && resp.error) || 'no-token')); return; }
+          gsync.token = resp.access_token;
+          gsync.expires = Date.now() + Math.max(60, (Number(resp.expires_in) || 3600) - 120) * 1000;
+          resolve(gsync.token);
+        };
+        gsync.tokenClient.error_callback = err => reject(new Error((err && err.type) || 'popup'));
+        gsync.tokenClient.requestAccessToken({ prompt: gsync.token ? '' : 'select_account' });
+      });
+    }
+
+    async function googleSyncClick() {
+      if (gsync.busy) return;
+      try {
+        if (!gsync.token || Date.now() > gsync.expires) await requestGoogleToken();
+      } catch (e) {
+        if (e.message === 'gis-not-ready') { showToast('Google 登入元件載入中，請稍候再按一次'); loadGis().catch(() => showToast('無法載入 Google 登入，請檢查網路')); }
+        else if (e.message !== 'popup_closed') showToast('Google 登入沒有完成');
+        return;
+      }
+      await syncWithGoogle();
+    }
+
+    function googleSignOut() {
+      try { if (gsync.token && window.google) window.google.accounts.oauth2.revoke(gsync.token, () => {}); } catch (e) { /* ignore */ }
+      gsync.token = null;
+      gsync.expires = 0;
+      showToast('已登出 Google');
+      renderLibraryBody();
+    }
+
+    async function driveFetch(url, options = {}) {
+      const res = await fetch(url, { ...options, headers: { ...(options.headers || {}), Authorization: 'Bearer ' + gsync.token } });
+      if (res.status === 401) { gsync.token = null; throw new Error('auth'); }
+      if (!res.ok) throw new Error('drive-' + res.status);
+      return res;
+    }
+
+    function driveMultipart(metadata, data, mime) {
+      const boundary = 'rs' + Math.random().toString(36).slice(2);
+      const body = new Blob([
+        `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(metadata)}\r\n--${boundary}\r\nContent-Type: ${mime}\r\n\r\n`,
+        data,
+        `\r\n--${boundary}--`
+      ]);
+      return { body, headers: { 'Content-Type': `multipart/related; boundary=${boundary}` } };
+    }
+
+    async function driveEnsureFolder() {
+      const q = encodeURIComponent(`name='${DRIVE_FOLDER_NAME}' and mimeType='application/vnd.google-apps.folder' and trashed=false`);
+      const list = await (await driveFetch(`${DRIVE_API}/files?q=${q}&fields=files(id)&spaces=drive`)).json();
+      if (list.files && list.files.length) return list.files[0].id;
+      const created = await (await driveFetch(`${DRIVE_API}/files?fields=id`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: DRIVE_FOLDER_NAME, mimeType: 'application/vnd.google-apps.folder' })
+      })).json();
+      return created.id;
+    }
+
+    async function driveListFolder(folderId) {
+      const q = encodeURIComponent(`'${folderId}' in parents and trashed=false`);
+      const list = await (await driveFetch(`${DRIVE_API}/files?q=${q}&fields=files(id,name,appProperties)&pageSize=1000`)).json();
+      return list.files || [];
+    }
+
+    function validLibraryEntry(e) {
+      return e && typeof e === 'object' && typeof e.id === 'string' && /^[\w-]{1,60}$/.test(e.id) && typeof e.updatedAt === 'number' &&
+        (e.deleted === true || (e.state && typeof e.state === 'object'));
+    }
+
+    async function syncWithGoogle() {
+      gsync.busy = true;
+      gsync.status = '同步中…';
+      renderLibraryBody();
+      try {
+        await saveCurrentToLibrary();
+        const folderId = await driveEnsureFolder();
+        const files = await driveListFolder(folderId);
+        const libFile = files.find(f => f.name === DRIVE_LIBRARY_NAME);
+        let remote = { lessons: [] };
+        if (libFile) {
+          try { remote = await (await driveFetch(`${DRIVE_API}/files/${libFile.id}?alt=media`)).json(); } catch (e) { if (e.message === 'auth') throw e; remote = { lessons: [] }; }
+        }
+        const local = await libGetAll('lessons');
+        const localMap = new Map(local.map(e => [e.id, e]));
+        const merged = new Map();
+        [...(Array.isArray(remote.lessons) ? remote.lessons : []), ...local].forEach(e => {
+          if (!validLibraryEntry(e)) return;
+          const cur = merged.get(e.id);
+          if (!cur || e.updatedAt > cur.updatedAt) merged.set(e.id, e);
+        });
+        let pulled = 0;
+        for (const e of merged.values()) {
+          const l = localMap.get(e.id);
+          if (!l || e.updatedAt > l.updatedAt) {
+            if (!e.deleted) {
+              try { e.state = migrateState(cloneData(e.state)); e.state.lessonId = e.id; } catch (err) { continue; }
+            }
+            await libPut('lessons', e);
+            if (!e.deleted) pulled += 1;
+          }
+        }
+        const payload = JSON.stringify({ app: 'read-structure', version: 1, savedAt: Date.now(), lessons: [...merged.values()].filter(e => e.updatedAt > 0) });
+        if (libFile) {
+          await driveFetch(`${DRIVE_UPLOAD}/files/${libFile.id}?uploadType=media`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: payload });
+        } else {
+          const mp = driveMultipart({ name: DRIVE_LIBRARY_NAME, parents: [folderId], mimeType: 'application/json' }, payload, 'application/json');
+          await driveFetch(`${DRIVE_UPLOAD}/files?uploadType=multipart&fields=id`, { method: 'POST', headers: mp.headers, body: mp.body });
+        }
+        // PDF：雲端沒有就上傳，這台電腦沒有就下載
+        const needed = new Map();
+        merged.forEach(e => { if (!e.deleted && e.state && e.state.lesson && e.state.lesson.pdfId) needed.set(e.state.lesson.pdfId, e.state.lesson.pdfName || '課文.pdf'); });
+        const remotePdfs = new Map(files.filter(f => f.appProperties && f.appProperties.pdfId).map(f => [f.appProperties.pdfId, f]));
+        const localPdfIds = new Set((await libGetAll('pdfs')).map(p => p.id));
+        let pdfUp = 0;
+        let pdfDown = 0;
+        for (const [pdfId, name] of needed) {
+          if (localPdfIds.has(pdfId) && !remotePdfs.has(pdfId)) {
+            const rec = await libGet('pdfs', pdfId);
+            const mp = driveMultipart({ name: name.endsWith('.pdf') ? name : name + '.pdf', parents: [folderId], mimeType: 'application/pdf', appProperties: { pdfId, app: 'read-structure' } }, rec.data, 'application/pdf');
+            await driveFetch(`${DRIVE_UPLOAD}/files?uploadType=multipart&fields=id`, { method: 'POST', headers: mp.headers, body: mp.body });
+            pdfUp += 1;
+          } else if (!localPdfIds.has(pdfId) && remotePdfs.has(pdfId)) {
+            const data = await (await driveFetch(`${DRIVE_API}/files/${remotePdfs.get(pdfId).id}?alt=media`)).arrayBuffer();
+            await libPut('pdfs', { id: pdfId, name, size: data.byteLength, data, updatedAt: Date.now() });
+            pdfDown += 1;
+          }
+        }
+        // 目前這一課若雲端上有較新的版本，就換成雲端版本
+        // 新電腦第一次同步：目前只是未修改的範例課，就直接換成雲端上最近使用的一課
+        const realLessons = [...merged.values()].filter(e => !e.deleted && e.updatedAt > 0).sort((a, b) => b.updatedAt - a.updatedAt);
+        if (isPristineSample(state) && realLessons.length) {
+          const pristine = merged.get(SAMPLE_LESSON_ID);
+          if (pristine && pristine.updatedAt === 0) { await libDelete('lessons', SAMPLE_LESSON_ID); merged.delete(SAMPLE_LESSON_ID); }
+          switchToState(loadStateFromEntry(realLessons[0]));
+        }
+        const cur = merged.get(state.lessonId);
+        if (cur && !cur.deleted && cur.sig && cur.sig !== libLastSig) {
+          switchToState(loadStateFromEntry(cur));
+        } else if (cur && cur.deleted) {
+          const others = [...merged.values()].filter(e => !e.deleted).sort((a, b) => b.updatedAt - a.updatedAt);
+          if (others.length) switchToState(loadStateFromEntry(others[0]));
+        }
+        gsync.lastSync = Date.now();
+        try { localStorage.setItem('rs_last_sync', String(gsync.lastSync)); } catch (e) { /* ignore */ }
+        gsync.status = '';
+        showToast(`同步完成${pulled ? `：更新 ${pulled} 課` : ''}${pdfUp ? `，上傳 ${pdfUp} 份 PDF` : ''}${pdfDown ? `，下載 ${pdfDown} 份 PDF` : ''}`);
+      } catch (e) {
+        gsync.status = '';
+        showToast(e.message === 'auth' ? 'Google 登入已過期，請再按一次同步' : '同步失敗，請檢查網路後再試一次');
+      } finally {
+        gsync.busy = false;
+        renderLibraryBody();
+      }
+    }
+
+    function renderGoogleSyncSection() {
+      if (!googleSyncSupported()) {
+        return `
+          <div class="setup-section">
+            <h4>Google 雲端同步</h4>
+            <p class="setup-hint">這個網址無法連到 Google，因此不能同步。請改用 GitHub Pages 網址開啟網頁再同步：<br><a href="https://hsuanyu9503.github.io/test/" target="_blank" rel="noopener" style="color:var(--accent-gold);">https://hsuanyu9503.github.io/test/</a><br>在這裡仍可用頂部的「匯出/匯入」轉移資料。</p>
+          </div>`;
+      }
+      const clientId = googleClientId();
+      if (!clientId) {
+        return `
+          <div class="setup-section">
+            <h4>Google 雲端同步（尚未設定）</h4>
+            <p class="setup-hint">需要先在 Google Cloud 建立一組「OAuth 用戶端 ID」（網頁應用程式，授權來源填這個網站的網址），再貼到下方。詳細步驟請見 GitHub repo 的 README。</p>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <input type="text" id="googleClientIdInput" class="form-input" style="flex:1; min-width:240px;" placeholder="xxxxxxxx.apps.googleusercontent.com" />
+              <button class="btn btn-primary btn-sm" onclick="saveGoogleClientId()">儲存</button>
+            </div>
+          </div>`;
+      }
+      const signedIn = !!gsync.token && Date.now() < gsync.expires;
+      const last = gsync.lastSync ? new Date(gsync.lastSync).toLocaleString('zh-TW', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '尚未同步';
+      return `
+        <div class="setup-section">
+          <h4><span>Google 雲端同步</span>
+            <span class="badge ${signedIn ? 'badge-success' : 'badge-muted'}">${signedIn ? '已登入' : '未登入'}</span>
+          </h4>
+          <p class="setup-hint">教材庫與課文 PDF 會存到你 Google 雲端硬碟的「${DRIVE_FOLDER_NAME}」資料夾；網頁只能存取它自己建立的檔案。換電腦前後各按一次「同步」即可。上次同步：${last}</p>
+          <div class="setup-actions">
+            <button class="btn btn-primary btn-sm" onclick="googleSyncClick()" ${gsync.busy ? 'disabled' : ''}>${gsync.busy ? escapeHtml(gsync.status || '同步中…') : signedIn ? '立即同步' : '登入 Google 並同步'}</button>
+            ${signedIn ? '<button class="btn btn-secondary btn-sm" onclick="googleSignOut()">登出</button>' : ''}
+          </div>
+          ${GOOGLE_CLIENT_ID ? '' : `<details><summary class="setup-hint" style="cursor:pointer;">更改用戶端 ID</summary><div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;"><input type="text" id="googleClientIdInput" class="form-input" style="flex:1; min-width:240px;" value="${escapeHtml(clientId)}" /><button class="btn btn-secondary btn-sm" onclick="saveGoogleClientId()">儲存</button></div></details>`}
+        </div>`;
+    }
+
+    window.addEventListener('pagehide', () => { saveCurrentToLibrary().catch(() => {}); });
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveCurrentToLibrary().catch(() => {}); });
+
+    window.addEventListener('resize', () => {
+      const viewer = document.getElementById('pdfViewer');
+      if (viewer && !viewer.hidden && pdfView.fit && pdfView.doc) {
+        clearTimeout(pdfView.resizeTimer);
+        pdfView.resizeTimer = setTimeout(() => pdfZoom(0), 250);
+      }
+    });
+
+    /* ==========================================================================
        11. 啟動應用程式
        ========================================================================== */
     render();
     saveState(true);
+    ensureLibraryEntry();
   </script>
 </body>
 </html>
