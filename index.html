@@ -194,181 +194,109 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     }
 
     /* ==========================================================================
-       2. 頂部導覽列（教師控制與模式切換）
+       2. 左側導覽列（教材庫、上課流程、教師工具）
        ========================================================================== */
-    .topbar {
+    body { flex-direction: row; }
+    .main-container { min-width: 0; width: auto; }
+    body.home-active .toast { bottom: 112px; }
+    .sidebar {
       position: sticky;
       top: 0;
       z-index: 50;
-      background: rgba(12, 20, 33, 0.94);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border-strong);
-      padding: 10px 20px;
+      flex: 0 0 248px;
+      width: 248px;
+      height: 100vh;
+      height: 100dvh;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      background: rgba(12, 20, 33, 0.96);
+      border-right: 2px solid var(--border-strong);
+      padding: 22px 14px 16px;
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-      flex-wrap: wrap;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      min-width: 210px;
-    }
-
-    .brand-icon {
-      width: 40px;
-      height: 40px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, rgba(212, 163, 89, 0.22), rgba(212, 163, 89, 0.06));
-      border: 1px solid var(--accent-gold-border);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--accent-gold);
-      flex-shrink: 0;
-    }
-
-    .brand-text h1 {
-      margin: 0;
-      font-size: 1.15rem;
-      font-weight: 800;
-      letter-spacing: 0.06em;
-      color: var(--text-primary);
-      line-height: 1.2;
-    }
-
-    .brand-text p {
-      margin: 2px 0 0;
-      font-size: 0.78rem;
-      color: var(--accent-gold);
-      letter-spacing: 0.04em;
-    }
-
-    /* 模式導覽列 */
-    .mode-nav {
-      display: flex;
-      align-items: center;
+      flex-direction: column;
       gap: 6px;
-      background: var(--bg-base);
-      padding: 5px;
-      border-radius: var(--radius-md);
-      border: 1px solid var(--border-subtle);
-      flex-wrap: wrap;
+      transition: flex-basis .2s ease, width .2s ease;
     }
+    .side-top { display: flex; align-items: center; gap: 8px; margin: 0 4px 14px; }
+    .side-bottom { margin-top: auto; padding-top: 12px; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; cursor: pointer; border-radius: var(--radius-md); }
+    .brand:focus-visible { outline: 2px solid var(--accent-gold); outline-offset: 4px; }
+    .brand-icon {
+      width: 46px; height: 46px; border-radius: 13px; flex-shrink: 0;
+      background: linear-gradient(135deg, rgba(212, 163, 89, 0.26), rgba(212, 163, 89, 0.08));
+      border: 2px solid var(--accent-gold-border);
+      box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.35);
+      display: flex; align-items: center; justify-content: center; color: var(--accent-gold);
+    }
+    .brand-text { min-width: 0; }
+    .brand-text h1 { margin: 0; font-size: 1.28rem; font-weight: 800; letter-spacing: 0.04em; color: var(--text-primary); line-height: 1.2; white-space: nowrap; }
+    .brand-text p { margin: 3px 0 0; font-size: 0.78rem; color: var(--accent-gold); letter-spacing: 0.03em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .side-collapse { flex-shrink: 0; width: 32px; height: 32px; border-radius: 9px; display: flex; align-items: center; justify-content: center; color: var(--text-muted); }
+    .side-collapse:hover { background: var(--bg-panel); color: var(--text-primary); }
+    .side-collapse svg { transition: transform .2s ease; }
 
-    .mode-btn {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      padding: 9px 15px;
-      border-radius: var(--radius-sm);
-      font-size: 0.95rem;
-      font-weight: 700;
-      color: var(--text-secondary);
-      transition: all 0.2s ease;
+    .side-label { margin: 14px 10px 4px; font-size: 0.74rem; font-weight: 800; letter-spacing: 0.14em; color: var(--text-muted); }
+    .mode-nav, .teacher-tools { display: flex; flex-direction: column; gap: 4px; }
+
+    /* 導覽項目（教材庫、上課流程 00～05、工具） */
+    .nav-item, .mode-btn, .tool-btn {
+      display: flex; align-items: center; gap: 12px; width: 100%;
+      min-height: 48px; padding: 9px 14px;
+      border-radius: 14px; border: 2px solid transparent;
+      font-size: 1.02rem; font-weight: 700; text-align: left;
+      color: var(--text-secondary); background: transparent;
+      transition: background .15s ease, color .15s ease, border-color .15s ease;
       white-space: nowrap;
     }
-
+    .nav-item svg, .tool-btn svg { width: 22px; height: 22px; flex-shrink: 0; }
+    .nav-item:hover, .mode-btn:hover, .tool-btn:hover { background: var(--bg-panel); color: var(--text-primary); }
+    .nav-item.active, .mode-btn.active {
+      background: linear-gradient(135deg, rgba(212, 163, 89, 0.22), rgba(26, 37, 56, 0.9));
+      border-color: rgba(244, 239, 230, 0.85);
+      color: var(--text-primary);
+      box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.4);
+    }
     .mode-btn .num {
-      font-family: var(--font-mono);
-      font-size: 0.82rem;
-      padding: 2px 6px;
-      border-radius: 4px;
-      background: rgba(185, 196, 212, 0.12);
-      color: var(--text-secondary);
+      flex-shrink: 0; width: 30px; height: 26px; border-radius: 8px;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-family: var(--font-mono); font-size: 0.82rem; font-weight: 800;
+      background: rgba(185, 196, 212, 0.12); color: var(--text-secondary);
     }
-
-    .mode-btn:hover {
-      color: var(--text-primary);
-      background: rgba(255, 255, 255, 0.05);
-    }
-
-    .mode-btn.active {
-      background: linear-gradient(135deg, rgba(212, 163, 89, 0.24), rgba(184, 134, 59, 0.15));
-      color: var(--text-primary);
-      border: 1px solid var(--accent-gold-border);
-      box-shadow: 0 2px 10px rgba(212, 163, 89, 0.15);
-    }
-
-    .mode-btn.active .num {
-      background: var(--accent-gold);
-      color: #0c1421;
-      font-weight: 800;
-    }
-
-    /* 教師工具區 */
-    .teacher-tools {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
+    .mode-btn.active .num { background: var(--accent-gold); color: #0c1421; }
+    .tool-btn { min-height: 42px; font-size: 0.95rem; padding: 7px 14px; }
+    .tool-btn svg { width: 19px; height: 19px; }
+    .tool-btn.highlight { color: var(--accent-gold); }
+    .tool-btn.subtle { color: var(--text-muted); }
+    .tool-btn.danger-outline { color: #e59898; }
+    .tool-btn.danger-outline:hover { background: var(--danger-soft); color: #ffd0d0; }
 
     .save-status {
-      font-size: 0.78rem;
-      color: var(--text-muted);
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      padding: 6px 10px;
-      border-radius: var(--radius-sm);
-      background: rgba(26, 37, 56, 0.65);
-      border: 1px solid var(--border-subtle);
-      white-space: nowrap;
+      font-size: 0.78rem; color: var(--text-muted);
+      display: flex; align-items: center; gap: 7px; padding: 0 10px; white-space: nowrap; min-width: 0;
     }
+    .save-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--success); box-shadow: 0 0 6px var(--success); flex-shrink: 0; }
 
-    .save-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--success);
-      box-shadow: 0 0 6px var(--success);
-    }
+    /* 首頁只顯示教材庫；上課時顯示上課流程與工具 */
+    body.home-active .lesson-only { display: none; }
+    body:not(.home-active) .home-only { display: none; }
 
-    .tool-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 8px 12px;
-      border-radius: var(--radius-sm);
-      font-size: 0.85rem;
-      font-weight: 600;
-      background: var(--bg-panel);
-      color: var(--text-secondary);
-      border: 1px solid var(--border-subtle);
-      transition: all 0.18s ease;
-      white-space: nowrap;
-    }
-
-    .tool-btn:hover {
-      background: var(--bg-card);
-      color: var(--text-primary);
-      border-color: var(--border-strong);
-    }
-
-    .tool-btn.subtle {
-      background: rgba(26, 37, 56, 0.5);
-      color: var(--text-muted);
-      border-color: rgba(185, 196, 212, 0.1);
-    }
-
-    .tool-btn.subtle:hover {
-      color: var(--accent-gold);
-      border-color: var(--accent-gold-border);
-    }
-
-    .tool-btn.danger-outline {
-      color: #e59898;
-      border-color: rgba(217, 107, 107, 0.25);
-    }
-
-    .tool-btn.danger-outline:hover {
-      background: var(--danger-soft);
-      color: #ffd0d0;
-      border-color: var(--danger);
+    /* 收合成圖示列（手動收合，或螢幕較窄時自動收合） */
+    body.nav-collapsed .sidebar { flex-basis: 84px; width: 84px; padding: 18px 12px 14px; }
+    body.nav-collapsed .side-top { justify-content: center; margin: 0 0 10px; }
+    body.nav-collapsed .brand-text, body.nav-collapsed .nav-text, body.nav-collapsed .side-label span, body.nav-collapsed #saveStatusText { display: none; }
+    body.nav-collapsed .side-label { height: 2px; margin: 12px 8px; background: var(--border-subtle); }
+    body.nav-collapsed .side-collapse svg { transform: rotate(180deg); }
+    body.nav-collapsed .nav-item, body.nav-collapsed .mode-btn, body.nav-collapsed .tool-btn { justify-content: center; padding: 8px 0; gap: 0; }
+    body.nav-collapsed .side-bottom { flex-direction: column; gap: 10px; }
+    @media (max-width: 1100px) {
+      body:not(.nav-expanded) .sidebar { flex-basis: 84px; width: 84px; padding: 18px 12px 14px; }
+      body:not(.nav-expanded) .side-top { justify-content: center; margin: 0 0 10px; }
+      body:not(.nav-expanded) .brand-text, body:not(.nav-expanded) .nav-text, body:not(.nav-expanded) .side-label span, body:not(.nav-expanded) #saveStatusText { display: none; }
+      body:not(.nav-expanded) .side-label { height: 2px; margin: 12px 8px; background: var(--border-subtle); }
+      body:not(.nav-expanded) .side-collapse svg { transform: rotate(180deg); }
+      body:not(.nav-expanded) .nav-item, body:not(.nav-expanded) .mode-btn, body:not(.nav-expanded) .tool-btn { justify-content: center; padding: 8px 0; gap: 0; }
+      body:not(.nav-expanded) .side-bottom { flex-direction: column; gap: 10px; }
+      body.nav-expanded .sidebar { position: fixed; left: 0; box-shadow: var(--shadow-lg); }
     }
 
     /* ==========================================================================
@@ -1528,41 +1456,99 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     }
 
     /* 課文設定（公版設定編輯器） */
-    /* 教材庫首頁 */
-    body.home-active .mode-nav, body.home-active .teacher-tools { display: none; }
-    .brand { cursor: pointer; }
-    .home { max-width: 1180px; margin: 0 auto; padding: 8px 4px 40px; display: flex; flex-direction: column; gap: 24px; }
-    .home-hero { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; padding-bottom: 18px; border-bottom: 1px solid var(--border-subtle); }
-    .home-hero h2 { margin: 0 0 6px; font-size: clamp(1.8rem, 3vw, 2.4rem); color: var(--accent-gold); letter-spacing: 0.06em; }
-    .home-hero p { margin: 0; color: var(--text-secondary); }
-    .home-hero-actions { display: flex; gap: 10px; flex-wrap: wrap; }
-    .home-hero-actions .btn svg { width: 16px; height: 16px; }
-    .home-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 18px; }
-    .home-card { position: relative; display: flex; flex-direction: column; background: var(--bg-panel); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); overflow: hidden; transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease; }
-    .home-card:hover { transform: translateY(-3px); border-color: var(--accent-gold-border); box-shadow: var(--shadow-md); }
+    /* 教材庫首頁：置中的單欄版面 */
+    .home [hidden], .menu-pop[hidden] { display: none !important; }
+    .home { width: 100%; max-width: 720px; margin: 0 auto; padding: 18px 4px 120px; display: flex; flex-direction: column; gap: 18px; }
+    .home-head { display: flex; align-items: center; gap: 12px; }
+    .home-head h2 { margin: 0; flex: 1; font-size: clamp(1.7rem, 3vw, 2.1rem); font-weight: 800; letter-spacing: 0.06em; color: var(--text-primary); }
+    .round-btn {
+      flex-shrink: 0; width: 50px; height: 50px; border-radius: 14px;
+      display: inline-flex; align-items: center; justify-content: center;
+      border: 2px solid var(--border-strong); background: var(--bg-base); color: var(--text-primary);
+      box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.35);
+    }
+    .round-btn:hover { border-color: var(--accent-gold-border); color: var(--accent-gold); }
+    .round-btn svg { width: 22px; height: 22px; }
+    .home-tagline { margin: -8px 0 0; color: var(--text-secondary); font-size: 0.95rem; }
+    .chip-row { display: flex; gap: 10px; flex-wrap: wrap; }
+    .chip {
+      min-height: 46px; padding: 8px 20px; border-radius: 999px;
+      border: 2px solid var(--border-strong); background: var(--bg-base);
+      font-size: 1rem; font-weight: 800; color: var(--text-secondary);
+      box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.3);
+    }
+    .chip:hover { color: var(--text-primary); }
+    .chip.active { background: var(--accent-gold); border-color: var(--accent-gold); color: #0c1421; }
+    .home-summary {
+      display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;
+      padding: 22px 26px; border-radius: 20px;
+      border: 2px solid var(--accent-gold-border);
+      background: linear-gradient(135deg, #24364f, #1a2538 70%);
+      box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.4);
+    }
+    .home-summary .k { font-size: 0.85rem; font-weight: 800; color: var(--text-secondary); letter-spacing: 0.06em; }
+    .home-summary .v { margin-top: 4px; font-size: clamp(1.4rem, 2.6vw, 2rem); font-weight: 800; color: var(--text-primary); line-height: 1.25; overflow-wrap: anywhere; }
+    .home-summary .btn-primary { min-height: 48px; padding: 10px 20px; font-size: 1rem; border-radius: 14px; }
+    .home-search { display: flex; gap: 12px; }
+    .search-box {
+      flex: 1; display: flex; align-items: center; gap: 10px; min-height: 54px; padding: 0 16px;
+      border-radius: 16px; border: 2px solid var(--border-strong); background: var(--bg-deep);
+    }
+    .search-box:focus-within { border-color: var(--accent-gold-border); }
+    .search-box svg { width: 20px; height: 20px; color: var(--text-muted); flex-shrink: 0; }
+    .search-box input { flex: 1; min-width: 0; border: 0; outline: none; background: transparent; font-size: 1.05rem; color: var(--text-primary); }
+    .search-box input::placeholder { color: var(--text-muted); }
+    .home-list { display: flex; flex-direction: column; gap: 12px; }
+    .home-card {
+      position: relative; display: flex; align-items: stretch; gap: 0;
+      border-radius: 18px; border: 2px solid var(--border-strong); background: var(--bg-panel);
+      box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.35); overflow: hidden;
+      transition: border-color .15s ease, transform .15s ease;
+    }
+    .home-card:hover { border-color: var(--accent-gold-border); transform: translate(-1px, -1px); }
     .home-card.is-current { border-color: var(--accent-gold-border); }
-    .home-open { all: unset; cursor: pointer; display: flex; flex-direction: column; flex: 1; }
-    .home-open:focus-visible { outline: 2px solid var(--accent-gold); outline-offset: -2px; }
-    .home-cover { aspect-ratio: 4 / 3; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #1d2c44, #2a3d5c 60%, #3a3326); }
-    .home-cover span { font-size: 4rem; font-weight: 800; color: var(--accent-gold); opacity: .85; }
-    .home-cover.has-image { background: var(--bg-deep) center / cover no-repeat; }
-    .home-flag { position: absolute; top: 10px; left: 10px; background: rgba(12, 20, 33, 0.85); }
-    .home-info { padding: 14px 16px 6px; display: flex; flex-direction: column; gap: 4px; }
-    .home-info h3 { margin: 0; font-size: 1.2rem; line-height: 1.35; color: var(--text-primary); }
-    .home-sub { margin: 0; font-size: .9rem; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .home-meta { margin: 4px 0 0; font-size: .8rem; color: var(--text-muted); }
-    .home-actions { display: flex; gap: 4px; padding: 6px 10px 10px; }
-    .home-icon-btn { display: inline-flex; align-items: center; gap: 5px; padding: 6px 9px; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--text-secondary); font: inherit; font-size: .82rem; cursor: pointer; }
+    .home-open { all: unset; cursor: pointer; flex: 1; min-width: 0; display: flex; align-items: center; gap: 16px; padding: 14px 16px; }
+    .home-open:focus-visible { outline: 2px solid var(--accent-gold); outline-offset: -4px; border-radius: 16px; }
+    .home-thumb {
+      flex-shrink: 0; width: 76px; height: 76px; border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      background: linear-gradient(135deg, #1d2c44, #2a3d5c 60%, #3a3326);
+      border: 2px solid var(--border-subtle);
+      font-size: 2.1rem; font-weight: 800; color: var(--accent-gold);
+    }
+    .home-thumb.has-image { background: var(--bg-deep) center / cover no-repeat; }
+    .home-info { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+    .home-info h3 { margin: 0; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 1.22rem; line-height: 1.3; color: var(--text-primary); }
+    .home-sub { margin: 0; font-size: 0.92rem; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .home-meta { margin: 0; font-size: 0.8rem; color: var(--text-muted); }
+    .home-actions { display: flex; flex-direction: column; justify-content: center; gap: 4px; padding: 10px 12px 10px 0; }
+    .home-icon-btn { display: inline-flex; align-items: center; gap: 6px; padding: 7px 10px; border-radius: 10px; color: var(--text-secondary); font-size: 0.85rem; font-weight: 700; white-space: nowrap; }
     .home-icon-btn:hover { background: var(--bg-card); color: var(--text-primary); }
     .home-icon-btn.danger:hover { background: var(--danger-soft); color: #f4b3b3; }
-    .home-icon-btn svg { width: 14px; height: 14px; }
-    .home-new { cursor: pointer; align-items: center; justify-content: center; gap: 10px; min-height: 260px; border: 2px dashed var(--border-strong); background: transparent; color: var(--text-secondary); font: inherit; font-size: 1.05rem; font-weight: 700; }
-    .home-new:hover { color: var(--accent-gold); }
-    .home-new-plus { display: flex; width: 52px; height: 52px; border-radius: 50%; align-items: center; justify-content: center; background: var(--accent-gold-soft); color: var(--accent-gold); }
-    .home-new-plus svg { width: 24px; height: 24px; }
-    .home-foot { padding-top: 16px; border-top: 1px solid var(--border-subtle); font-size: .88rem; color: var(--text-muted); line-height: 1.7; }
+    .home-icon-btn svg { width: 16px; height: 16px; }
+    .home-empty { display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 40px 12px; text-align: center; color: var(--text-secondary); font-size: 1.05rem; font-weight: 700; }
+    .home-empty-art { width: 200px; height: 150px; border-radius: 28px; background: var(--bg-panel); border: 2px solid var(--border-subtle); display: flex; align-items: center; justify-content: center; }
+    .home-foot { padding-top: 14px; border-top: 2px solid var(--border-subtle); font-size: 0.86rem; color: var(--text-muted); line-height: 1.7; }
     .home-foot p { margin: 0 0 6px; }
     .home-foot strong { color: var(--text-secondary); }
+    .fab {
+      position: fixed; right: max(24px, env(safe-area-inset-right)); bottom: max(24px, env(safe-area-inset-bottom)); z-index: 60;
+      width: 72px; height: 72px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      background: var(--accent-gold); color: #0c1421;
+      border: 3px solid #f4efe6; box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.45);
+    }
+    .fab:hover { filter: brightness(1.08); }
+    .fab svg { width: 32px; height: 32px; }
+    .menu-pop { position: absolute; right: 0; top: 58px; z-index: 70; min-width: 190px; padding: 6px; border-radius: 14px; border: 2px solid var(--border-strong); background: var(--bg-base); box-shadow: var(--shadow-md); display: flex; flex-direction: column; }
+    .menu-pop button { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; font-size: 0.95rem; font-weight: 700; color: var(--text-secondary); text-align: left; }
+    .menu-pop button:hover { background: var(--bg-panel); color: var(--text-primary); }
+    .menu-pop svg { width: 18px; height: 18px; }
+    @media (max-width: 560px) {
+      .home-actions { flex-direction: row; position: absolute; right: 6px; bottom: 6px; padding: 0; }
+      .home-open { padding-bottom: 44px; }
+      .home-thumb { width: 60px; height: 60px; font-size: 1.6rem; }
+    }
 
     /* 教材庫（舊版清單樣式） */
     .lib-list { display:flex; flex-direction:column; gap:8px; }
@@ -1591,7 +1577,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     .setup-cut:hover { color: var(--accent-gold); border-color: var(--accent-gold); }
     .setup-cut.is-cut { color: #0c1421; background: var(--accent-gold); border: 1px solid var(--accent-gold); margin: 4px 0; }
     .setup-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-    .tool-btn.highlight { color: var(--accent-gold); border-color: var(--accent-gold-border); background: var(--accent-gold-soft); }
 
     .toast {
       position: fixed;
@@ -1618,12 +1603,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     }
   /* 00 課文封面：全螢幕投影版面 */
 body.case-active { height:100vh; height:100dvh; min-height:0; }
-.case-active .topbar { flex:0 0 auto; position:relative; padding:6px 16px; gap:6px 14px; }
-.case-active .brand-icon { width:32px; height:32px; }
-.case-active .brand-text h1 { font-size:1rem; }
-.case-active .brand-text p { font-size:.7rem; }
-.case-active .mode-btn { padding:6px 10px; min-height:40px; }
-.case-active .tool-btn { min-height:36px; }
 .case-active .main-container { flex:1; min-height:0; width:100%; max-width:none; padding:16px 32px; margin:0; display:flex; }
 .cover-stage { flex:1; min-width:0; min-height:0; display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); gap:clamp(24px,4vw,64px); align-items:center; }
 .cover-stage.no-image { grid-template-columns:minmax(0,1fr); justify-items:center; text-align:center; }
@@ -1641,9 +1620,6 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
 .cover-stage button:focus-visible { outline:3px solid var(--accent-gold); outline-offset:3px; }
 .setup-cover-preview { width:180px; aspect-ratio:4/3; border-radius:8px; border:1px solid var(--border-strong); background:var(--bg-base) center/contain no-repeat; }
 @media (max-width:1100px) {
-  .case-active .brand { display:none; }
-  .case-active .topbar { justify-content:center; }
-  .case-active .save-status { display:none; }
   .case-active .main-container { padding:10px 16px; }
 }
 @media (max-width:820px), (max-height:540px) {
@@ -1707,72 +1683,54 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
 </head>
 <body>
 
-  <!-- 頂部導覽列 -->
-  <header class="topbar">
-    <div class="brand" onclick="openLibraryModal()" title="回到教材庫">
-      <div class="brand-icon" aria-hidden="true">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+  <!-- 左側導覽列 -->
+  <aside class="sidebar" aria-label="導覽">
+    <div class="side-top">
+      <div class="brand" onclick="openLibraryModal()" title="回到教材庫" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openLibraryModal()">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
           <rect x="9" y="2" width="6" height="6" rx="1"></rect><rect x="16" y="16" width="6" height="6" rx="1"></rect><rect x="2" y="16" width="6" height="6" rx="1"></rect><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3"></path><path d="M12 12V8"></path>
         </svg>
-      </div>
-      <div class="brand-text">
-        <h1>讀懂文章結構</h1>
-        <p id="brandSubtitle">國文自然段・意義段</p>
+        </div>
+        <div class="brand-text">
+          <h1>讀懂文章結構</h1>
+          <p id="brandSubtitle">國文自然段・意義段</p>
+        </div>
       </div>
     </div>
 
-    <nav class="mode-nav" aria-label="教學模式切換">
-      <button class="mode-btn" data-mode="cover" onclick="switchMode('cover')"><span class="num">00</span>課文封面</button>
-      <button class="mode-btn" data-mode="reveal" onclick="switchMode('reveal')">
-        <span class="num">01</span>段落摘要
-      </button>
-      <button class="mode-btn" data-mode="regroup" onclick="switchMode('regroup')">
-        <span class="num">02</span>意義段切分
-      </button>
-      <button class="mode-btn" data-mode="compare" onclick="switchMode('compare')">
-        <span class="num">03</span>分組比較
-      </button>
-      <button class="mode-btn" data-mode="review" onclick="switchMode('review')">
-        <span class="num">04</span>文章審視
-      </button>
-      <button class="mode-btn" data-mode="mindmap" onclick="switchMode('mindmap')"><span class="num">05</span>心智圖</button>
+    <button class="nav-item" id="navHome" onclick="openLibraryModal()" title="教材庫"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path><line x1="9" y1="7" x2="16" y2="7"></line></svg><span class="nav-text">教材庫</span></button>
+
+    <div class="side-label lesson-only"><span>上課流程</span></div>
+    <nav class="mode-nav lesson-only" aria-label="教學模式切換">
+      <button class="mode-btn" data-mode="cover" onclick="switchMode('cover')" title="00 課文封面"><span class="num">00</span><span class="nav-text">課文封面</span></button>
+      <button class="mode-btn" data-mode="reveal" onclick="switchMode('reveal')" title="01 段落摘要"><span class="num">01</span><span class="nav-text">段落摘要</span></button>
+      <button class="mode-btn" data-mode="regroup" onclick="switchMode('regroup')" title="02 意義段切分"><span class="num">02</span><span class="nav-text">意義段切分</span></button>
+      <button class="mode-btn" data-mode="compare" onclick="switchMode('compare')" title="03 分組比較"><span class="num">03</span><span class="nav-text">分組比較</span></button>
+      <button class="mode-btn" data-mode="review" onclick="switchMode('review')" title="04 文章審視"><span class="num">04</span><span class="nav-text">文章審視</span></button>
+      <button class="mode-btn" data-mode="mindmap" onclick="switchMode('mindmap')" title="05 心智圖"><span class="num">05</span><span class="nav-text">心智圖</span></button>
     </nav>
 
-    <div class="teacher-tools">
-      <div class="save-status" id="saveStatus">
+    <div class="side-label lesson-only"><span>工具</span></div>
+    <div class="teacher-tools lesson-only">
+      <button class="tool-btn " onclick="openWhiteboardLink()" title="在電子白板打開這一課的課文"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="8" y1="13" x2="16" y2="13"></line><line x1="8" y1="17" x2="16" y2="17"></line></svg><span class="nav-text">課文全文</span></button>
+      <button class="tool-btn highlight" onclick="openSetupModal()" title="設定課名、自然段摘要、參考答案與各階段文字"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg><span class="nav-text">課文設定</span></button>
+      <button class="tool-btn subtle" onclick="openReferenceModal()" title="教師備課參考（預設隱藏）"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg><span class="nav-text">教師參考</span></button>
+      <button class="tool-btn " onclick="openBackupModal()" title="匯出或匯入課堂 JSON 備份"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg><span class="nav-text">匯出/匯入</span></button>
+      <button class="tool-btn " id="fullscreenBtn" onclick="toggleFullscreen()" title="切換全螢幕投影"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"></polyline><polyline points="9 21 3 21 3 15"></polyline><line x1="21" y1="3" x2="14" y2="10"></line><line x1="3" y1="21" x2="10" y2="14"></line></svg><span class="nav-text">全螢幕</span></button>
+      <button class="tool-btn danger-outline" onclick="confirmResetAll()" title="清除本堂課所有操作資料"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path></svg><span class="nav-text">重置課堂</span></button>
+    </div>
+
+    <div class="side-bottom">
+      <div class="save-status" id="saveStatus" title="自動儲存狀態">
         <span class="save-dot"></span>
         <span id="saveStatusText">已就緒</span>
       </div>
-      <button class="tool-btn" onclick="openLibraryModal()" title="回到教材庫首頁">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-        教材庫
-      </button>
-      <button class="tool-btn" onclick="openWhiteboardLink()" title="在電子白板打開這一課的課文">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="8" y1="13" x2="16" y2="13"></line><line x1="8" y1="17" x2="16" y2="17"></line></svg>
-        課文全文
-      </button>
-      <button class="tool-btn highlight" onclick="openSetupModal()" title="設定課名、自然段摘要、參考答案與各階段文字">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
-        課文設定
-      </button>
-      <button class="tool-btn subtle" onclick="openReferenceModal()" title="教師備課參考（預設隱藏）">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
-        教師參考
-      </button>
-      <button class="tool-btn" onclick="openBackupModal()" title="匯出或匯入課堂 JSON 備份">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-        匯出/匯入
-      </button>
-      <button class="tool-btn" id="fullscreenBtn" onclick="toggleFullscreen()" title="切換全螢幕投影">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"></polyline><polyline points="9 21 3 21 3 15"></polyline><line x1="21" y1="3" x2="14" y2="10"></line><line x1="3" y1="21" x2="10" y2="14"></line></svg>
-        全螢幕
-      </button>
-      <button class="tool-btn danger-outline" onclick="confirmResetAll()" title="清除本堂課所有操作資料">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path></svg>
-        重置課堂
+      <button class="side-collapse" onclick="toggleSidebar()" aria-label="收合或展開導覽列" title="收合／展開導覽列">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
       </button>
     </div>
-  </header>
+  </aside>
 
   <!-- 主畫面內容區 -->
   <main class="main-container" id="appMain"></main>
@@ -1953,6 +1911,11 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
     const HOME_ICONS = {
       link: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>',
       trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path></svg>',
+      more: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"></circle><circle cx="12" cy="12" r="2"></circle><circle cx="19" cy="12" r="2"></circle></svg>',
+      search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+      expand: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"></polyline><polyline points="9 21 3 21 3 15"></polyline><line x1="21" y1="3" x2="14" y2="10"></line><line x1="3" y1="21" x2="10" y2="14"></line></svg>',
+      plusBig: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>',
+      emptyArt: '<svg width="110" height="96" viewBox="0 0 110 96" fill="none"><ellipse cx="55" cy="88" rx="40" ry="5" fill="#0c1421"/><path d="M14 18c14-6 27-6 41 2v62c-14-8-27-8-41-2z" fill="#2a3d5c" stroke="#d4a359" stroke-width="3" stroke-linejoin="round"/><path d="M96 18c-14-6-27-6-41 2v62c14-8 27-8 41-2z" fill="#223047" stroke="#d4a359" stroke-width="3" stroke-linejoin="round"/><path d="M24 32c8-2 15-1 22 2M24 44c8-2 15-1 22 2M24 56c8-2 15-1 22 2M64 34c7-3 14-4 22-2M64 46c7-3 14-4 22-2" stroke="#b9c4d4" stroke-width="2.4" stroke-linecap="round"/><circle cx="88" cy="14" r="8" fill="#d4a359"/><path d="M85 14h6M88 11v6" stroke="#0c1421" stroke-width="2.4" stroke-linecap="round"/></svg>',
       backup: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>'
     };
     const COVER_IMAGE_RE = /^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/;
@@ -2238,6 +2201,7 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
        ========================================================================== */
     function switchMode(mode) {
       homeView = false;
+      document.body.classList.remove('nav-expanded');
       state.activeMode = mode;
       saveState(true);
       render();
@@ -2252,6 +2216,7 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
       document.body.classList.toggle('case-active', state.activeMode === 'cover' && !homeView);
       document.body.classList.toggle('home-active', homeView);
       if (homeView) {
+        document.getElementById('navHome').classList.add('active');
         document.getElementById('brandSubtitle').textContent = '國文自然段・意義段';
         document.getElementById('appMain').innerHTML = '<section class="home"><p class="setup-hint">讀取中…</p></section>';
         setupMindmapLinks();
@@ -2262,6 +2227,7 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
       document.querySelectorAll('.mode-btn').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.mode === state.activeMode);
       });
+      document.getElementById('navHome').classList.remove('active');
 
       const main = document.getElementById('appMain');
       if (state.activeMode === 'cover') {
@@ -4395,11 +4361,16 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
 
     /* ---------- 教材庫首頁 ---------- */
     // 首頁不是一個教學模式，不存進課堂資料；網頁打開時、按「教材庫」或左上角標誌時顯示
+    let homeSort = 'recent';
+    let homeMenuOpen = false;
+
     function openLibraryModal() {
       closeModal();
       homeView = true;
+      homeMenuOpen = false;
       mmUi.edit = false;
       mmUi.editing = null;
+      document.body.classList.remove('nav-expanded');
       render();
       window.scrollTo(0, 0);
     }
@@ -4410,9 +4381,42 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
       render();
     }
 
+    function setHomeSort(sort) {
+      homeSort = sort;
+      renderLibraryBody();
+    }
+
+    function toggleHomeMenu(event) {
+      if (event) event.stopPropagation();
+      homeMenuOpen = !homeMenuOpen;
+      const menu = document.getElementById('homeMenu');
+      if (menu) menu.hidden = !homeMenuOpen;
+    }
+
+    document.addEventListener('click', () => {
+      if (!homeMenuOpen) return;
+      homeMenuOpen = false;
+      const menu = document.getElementById('homeMenu');
+      if (menu) menu.hidden = true;
+    });
+
+    // 搜尋只隱藏不符合的卡片，不重畫整頁（輸入框才不會失去焦點）
+    function filterHomeList(query) {
+      const q = query.trim().toLowerCase();
+      let shown = 0;
+      document.querySelectorAll('.home-card[data-search]').forEach(card => {
+        const hit = !q || card.dataset.search.includes(q);
+        card.hidden = !hit;
+        if (hit) shown += 1;
+      });
+      const none = document.getElementById('homeNoMatch');
+      if (none) none.hidden = shown > 0 || !q;
+    }
+
     async function renderLibraryBody() {
       if (!homeView) return;
       const main = document.getElementById('appMain');
+      const prevQuery = (document.getElementById('homeSearch') || {}).value || '';
       let lessons = [];
       try {
         await saveCurrentToLibrary();
@@ -4422,60 +4426,105 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
       }
       if (!homeView) return;
       const fmt = ts => new Date(ts).toLocaleString('zh-TW', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
-      let cards = '';
+      const titleOf = e => e.state.lesson.title.trim() || '未命名課文';
+      let listHtml = '';
+      let current = null;
       if (lessons === null) {
-        cards = '<div class="setup-warn" style="grid-column:1/-1;">這個瀏覽器無法使用教材庫（例如無痕模式）。仍然可以按右上方「繼續上課」使用目前這一課，並用「匯出/匯入」保存資料。</div>';
+        listHtml = '<div class="setup-warn">這個瀏覽器無法使用教材庫（例如無痕模式）。仍然可以按「繼續上課」使用目前這一課，並用「匯出/匯入」保存資料。</div>';
       } else {
-        lessons.sort((a, b) => b.updatedAt - a.updatedAt);
-        cards = lessons.map(e => {
+        current = lessons.find(e => e.id === state.lessonId) || null;
+        if (homeSort === 'title') lessons.sort((a, b) => titleOf(a).localeCompare(titleOf(b), 'zh-Hant'));
+        else lessons.sort((a, b) => b.updatedAt - a.updatedAt);
+        listHtml = lessons.map(e => {
           const l = e.state.lesson;
-          const current = e.id === state.lessonId;
-          const title = l.title.trim() || '未命名課文';
-          const cover = COVER_IMAGE_RE.test(l.coverImage)
-            ? `<div class="home-cover has-image" style="background-image:url('${l.coverImage}')"></div>`
-            : `<div class="home-cover"><span>${escapeHtml(Array.from(title)[0])}</span></div>`;
+          const isCurrent = e.id === state.lessonId;
+          const title = titleOf(e);
+          const thumb = COVER_IMAGE_RE.test(l.coverImage)
+            ? `<span class="home-thumb has-image" style="background-image:url('${l.coverImage}')"></span>`
+            : `<span class="home-thumb">${escapeHtml(Array.from(title)[0])}</span>`;
           const safeTitle = escapeHtml(title.replace(/['\\]/g, ''));
+          const search = escapeHtml((title + ' ' + l.subtitle).toLowerCase());
           return `
-            <article class="home-card ${current ? 'is-current' : ''}">
+            <article class="home-card ${isCurrent ? 'is-current' : ''}" data-search="${search}">
               <button class="home-open" onclick="openLibraryLesson('${e.id}')" aria-label="開始上課：${escapeHtml(title)}">
-                ${cover}
-                ${current ? '<span class="badge badge-gold home-flag">上次上到這裡</span>' : ''}
-                <div class="home-info">
-                  <h3>${escapeHtml(title)}</h3>
-                  <p class="home-sub">${escapeHtml(l.subtitle.trim() || '　')}</p>
-                  <p class="home-meta">${l.summaries.length} 段${l.whiteboardUrl ? '・已連結電子白板' : ''}・${fmt(e.updatedAt)}</p>
-                </div>
+                ${thumb}
+                <span class="home-info">
+                  <h3>${escapeHtml(title)} ${isCurrent ? '<span class="badge badge-gold">上次上到這裡</span>' : ''}</h3>
+                  <span class="home-sub">${escapeHtml(l.subtitle.trim() || '未填作者／出處')}</span>
+                  <span class="home-meta">${l.summaries.length} 段${l.whiteboardUrl ? '・已連結電子白板' : ''}・${fmt(e.updatedAt)}</span>
+                </span>
               </button>
               <div class="home-actions">
                 <button class="home-icon-btn" onclick="copyLessonLink('${e.id}')" title="複製這一課的連結（可貼到電子白板）">${HOME_ICONS.link}<span>複製連結</span></button>
                 <button class="home-icon-btn danger" onclick="confirmDeleteLibraryLesson('${e.id}', '${safeTitle}')" title="刪除這一課">${HOME_ICONS.trash}<span>刪除</span></button>
               </div>
             </article>`;
-        }).join('') + `
-          <button class="home-card home-new" onclick="createLibraryLesson()">
-            <span class="home-new-plus">${SVG_ICONS.plus}</span>
-            <span>新增一課</span>
-          </button>`;
+        }).join('');
+        if (!lessons.length) {
+          listHtml = `
+            <div class="home-empty">
+              <div class="home-empty-art">${HOME_ICONS.emptyArt}</div>
+              <p style="margin:0;">教材庫還沒有任何課文，按右下角的 ＋ 新增第一課吧！</p>
+            </div>`;
+        }
       }
       main.innerHTML = `
         <section class="home">
-          <div class="home-hero">
-            <div>
-              <h2>我的課文</h2>
-              <p>選一課開始上課。每一課各自保存課文設定與課堂紀錄。</p>
-            </div>
-            <div class="home-hero-actions">
-              <button class="btn btn-secondary" onclick="openBackupModal()">${HOME_ICONS.backup} 匯出/匯入</button>
-              <button class="btn btn-primary" onclick="createLibraryLesson()">${SVG_ICONS.plus} 新增一課</button>
+          <div class="home-head">
+            <h2>我的課文</h2>
+            <div style="position:relative;">
+              <button class="round-btn" onclick="toggleHomeMenu(event)" aria-label="更多" title="更多">${HOME_ICONS.more}</button>
+              <div class="menu-pop" id="homeMenu" hidden onclick="event.stopPropagation()">
+                <button onclick="toggleHomeMenu(); createLibraryLesson()">${SVG_ICONS.plus} 新增一課</button>
+                <button onclick="toggleHomeMenu(); openBackupModal()">${HOME_ICONS.backup} 匯出/匯入</button>
+                <button onclick="toggleHomeMenu(); toggleFullscreen()">${HOME_ICONS.expand} 全螢幕</button>
+              </div>
             </div>
           </div>
-          <div class="home-grid">${cards}</div>
+          <p class="home-tagline">選一課開始上課。每一課各自保存課文設定與課堂紀錄。</p>
+          <div class="chip-row" role="group" aria-label="排序">
+            <button class="chip ${homeSort === 'recent' ? 'active' : ''}" onclick="setHomeSort('recent')" aria-pressed="${homeSort === 'recent'}">最近使用</button>
+            <button class="chip ${homeSort === 'title' ? 'active' : ''}" onclick="setHomeSort('title')" aria-pressed="${homeSort === 'title'}">依課名</button>
+          </div>
+          ${current ? `
+          <div class="home-summary">
+            <div style="min-width:0;">
+              <div class="k">上次上到</div>
+              <div class="v">〈${escapeHtml(titleOf(current))}〉</div>
+            </div>
+            <button class="btn btn-primary" onclick="leaveHome()">繼續上課 →</button>
+          </div>` : ''}
+          ${lessons && lessons.length ? `
+          <div class="home-search">
+            <label class="search-box">
+              ${HOME_ICONS.search}
+              <input type="search" id="homeSearch" placeholder="搜尋課名、作者" value="${escapeHtml(prevQuery)}" oninput="filterHomeList(this.value)" />
+            </label>
+          </div>` : ''}
+          <div class="home-list">${listHtml}</div>
+          <p class="home-empty" id="homeNoMatch" hidden style="padding:12px;">找不到符合的課文</p>
           <footer class="home-foot">
-            <p><strong>搭配電子白板 Teaching Studio：</strong>課文 PDF 放在白板裡。按課文卡片上的「複製連結」，貼到白板那一頁的「網址」備註，上課時就能從課文直接打開分段活動；在「課文設定」貼上白板教材的網址，上課時按「課文全文」就能回到課文。</p>
+            <p><strong>搭配電子白板 Teaching Studio：</strong>課文 PDF 放在白板裡。按課文旁的「複製連結」，貼到白板那一頁的「網址」備註，上課時就能從課文直接打開分段活動；在「課文設定」貼上白板教材的網址，上課時按「課文全文」就能回到課文。</p>
             <p>教材庫存在這台裝置的瀏覽器裡，換電腦請用「匯出/匯入」。</p>
           </footer>
-        </section>`;
+        </section>
+        <button class="fab" onclick="createLibraryLesson()" aria-label="新增一課" title="新增一課">${HOME_ICONS.plusBig}</button>`;
+      if (prevQuery) filterHomeList(prevQuery);
     }
+
+    /* ---------- 左側導覽列收合 ---------- */
+    function toggleSidebar() {
+      const narrow = window.matchMedia('(max-width: 1100px)').matches;
+      if (narrow) {
+        document.body.classList.toggle('nav-expanded');
+        return;
+      }
+      const collapsed = document.body.classList.toggle('nav-collapsed');
+      try { localStorage.setItem('rs_nav_collapsed', collapsed ? '1' : '0'); } catch (e) { /* ignore */ }
+      setTimeout(drawMindmapLinks, 250);
+    }
+    try { if (localStorage.getItem('rs_nav_collapsed') === '1') document.body.classList.add('nav-collapsed'); } catch (e) { /* ignore */ }
+    document.getElementById('appMain').addEventListener('click', () => document.body.classList.remove('nav-expanded'));
 
     window.addEventListener('pagehide', () => { saveCurrentToLibrary().catch(() => {}); });
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveCurrentToLibrary().catch(() => {}); });
