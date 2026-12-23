@@ -4816,7 +4816,8 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
        ========================================================================== */
     render();
     saveState(true);
-    ensureLibraryEntry();
+    // 打開網頁先顯示教材庫，選好課文再上課
+    ensureLibraryEntry().finally(() => openLibraryModal());
   </script>
 </body>
 </html>
