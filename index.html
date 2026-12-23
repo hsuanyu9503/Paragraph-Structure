@@ -3086,28 +3086,75 @@ body.mission-active { background:#172431; color:#F1E5D0; }
             <button class="btn btn-primary" style="flex:1;" onclick="exportJsonBackup()">匯出課堂紀錄 (.json)</button>
             <button class="btn btn-secondary" style="flex:1;" onclick="triggerImportJson()">匯入課堂紀錄 (.json)</button>
           </div>
+          <label class="setup-field" style="margin-top:4px;">或直接貼上 JSON 內容匯入（課堂紀錄或課文設定皆可）
+            <textarea id="pasteImportInput" class="form-textarea" rows="4" placeholder='{ "type": "detective-intel-lesson", ... }'></textarea>
+          </label>
+          <div><button class="btn btn-secondary btn-sm" onclick="importPastedJson()">匯入貼上的內容</button></div>
         `,
         footerHtml: `<button class="btn btn-secondary" onclick="closeModal()">關閉</button>`
       });
     }
 
-    function exportJsonBackup() {
-      try {
-        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
+    /* 檔案匯出：一般瀏覽器直接下載；在 Claude 分享連結中改用平台的下載功能，
+       無法下載時（例如未登入的訪客）改為複製 JSON 到剪貼簿，或顯示文字供手動複製。 */
+    const inArtifactHost = !!(window.claude && typeof window.claude.use === 'function');
+    let downloadsApi = null;
+    if (inArtifactHost) {
+      window.claude.use('downloads').then(d => { downloadsApi = d; }).catch(() => {});
+    }
+
+    async function deliverJsonFile(filename, text) {
+      if (!inArtifactHost) {
+        const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
         const a = document.createElement('a');
-        const dateStr = new Date().toISOString().slice(0, 10);
         a.href = url;
-        a.download = `偵探情報分析_${safeFileName(state.lesson.title) || '課堂'}_課堂紀錄_${dateStr}.json`;
+        a.download = filename;
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
         URL.revokeObjectURL(url);
-        closeModal();
-        showToast('已匯出課堂紀錄 JSON 檔案');
-      } catch (e) {
-        showToast('匯出失敗，請再試一次');
+        return 'saved';
       }
+      if (downloadsApi) {
+        try {
+          await downloadsApi.save({ filename, data: text });
+          return 'saved';
+        } catch (e) {
+          if (e && e.code === 'declined') return 'declined';
+        }
+      }
+      try {
+        await navigator.clipboard.writeText(text);
+        return 'copied';
+      } catch (e) {
+        return 'failed';
+      }
+    }
+
+    function showJsonForCopy(title, text) {
+      openModal({
+        title,
+        bodyHtml: `
+          <p style="margin:0; font-size:0.92rem; color:var(--text-secondary);">此環境無法直接下載檔案。請全選並複製下方內容，貼到記事本後另存為 .json 檔；之後可在「匯出/匯入」貼上內容匯入。</p>
+          <textarea class="form-textarea" rows="10" readonly onfocus="this.select()">${escapeHtml(text)}</textarea>
+        `,
+        footerHtml: `<button class="btn btn-secondary" onclick="closeModal()">關閉</button>`
+      });
+    }
+
+    async function reportDelivery(result, label, filenameText, text) {
+      if (result === 'saved') showToast(`已匯出${label}`);
+      else if (result === 'copied') showToast(`無法直接下載，已將${label}複製到剪貼簿（可貼到記事本存成 .json）`);
+      else if (result === 'failed') showJsonForCopy(`複製${label}`, text);
+    }
+
+    async function exportJsonBackup() {
+      const text = JSON.stringify(state, null, 2);
+      const dateStr = new Date().toISOString().slice(0, 10);
+      const filename = `偵探情報分析_${safeFileName(state.lesson.title) || '課堂'}_課堂紀錄_${dateStr}.json`;
+      const result = await deliverJsonFile(filename, text);
+      if (result !== 'failed' && result !== 'declined') closeModal();
+      reportDelivery(result, '課堂紀錄', filename, text);
     }
 
     function safeFileName(name) {
@@ -3155,9 +3202,21 @@ body.mission-active { background:#172431; color:#F1E5D0; }
       const file = event.target.files && event.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = function (e) {
+      reader.onload = e => importJsonText(e.target.result);
+      reader.onerror = () => showToast('讀取備份失敗，原有課堂紀錄未更動');
+      reader.readAsText(file, 'utf-8');
+    }
+
+    function importPastedJson() {
+      const el = document.getElementById('pasteImportInput');
+      const text = el ? el.value.trim() : '';
+      if (!text) { showToast('請先貼上 JSON 內容'); return; }
+      importJsonText(text);
+    }
+
+    function importJsonText(text) {
         try {
-          const parsed = JSON.parse(e.target.result);
+          const parsed = JSON.parse(text);
           // 單純的課文設定檔：在設定視窗中則載入草稿，否則直接換成這一課（清空課堂紀錄）
           if (parsed && parsed.type === LESSON_FILE_TYPE) {
             const lesson = validateLesson(parsed.lesson);
@@ -3184,9 +3243,6 @@ body.mission-active { background:#172431; color:#F1E5D0; }
         } catch (err) {
           showToast('匯入失敗：檔案格式不正確');
         }
-      };
-      reader.onerror = () => showToast('讀取備份失敗，原有課堂紀錄未更動');
-      reader.readAsText(file, 'utf-8');
     }
 
     async function toggleFullscreen() {
@@ -3465,16 +3521,9 @@ body.mission-active { background:#172431; color:#F1E5D0; }
         showToast('課文設定格式有誤，無法匯出');
         return;
       }
-      const blob = new Blob([JSON.stringify({ type: LESSON_FILE_TYPE, version: 1, lesson }, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `課文設定_${safeFileName(lesson.title) || '未命名課文'}.json`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      showToast('已匯出課文設定');
+      const text = JSON.stringify({ type: LESSON_FILE_TYPE, version: 1, lesson }, null, 2);
+      deliverJsonFile(`課文設定_${safeFileName(lesson.title) || '未命名課文'}.json`, text)
+        .then(result => reportDelivery(result, '課文設定', '', text));
     }
 
     function applySetup() {
