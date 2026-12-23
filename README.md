@@ -1,7 +1,7 @@
 # 讀懂文章結構
 
 國文課自然段、意義段的互動教學網頁。用瀏覽器打開 `index.html` 就能上課，也可以放在 GitHub Pages：
-<https://hsuanyu9503.github.io/test/>
+<https://hsuanyu9503.github.io/Paragraph-Structure/>
 
 ## 教材庫
 
