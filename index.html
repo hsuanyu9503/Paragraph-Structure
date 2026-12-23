@@ -2175,7 +2175,7 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
       state.activeMode = normalizeMode(state.activeMode);
       if (state.activeMode !== 'mindmap') { mmUi.edit = false; mmUi.editing = null; }
       const lessonTitle = state.lesson.title.trim();
-      document.title = lessonTitle ? `〈${lessonTitle}〉｜讀懂文章結構` : '讀懂文章結構';
+      document.title = '讀懂文章結構';
       document.getElementById('brandSubtitle').textContent = lessonTitle ? `〈${lessonTitle}〉` : '國文自然段・意義段';
       document.body.classList.toggle('case-active', state.activeMode === 'cover');
       // 更新頂部導覽列 active 狀態
